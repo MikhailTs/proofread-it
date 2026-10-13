@@ -81,6 +81,24 @@ Recommended form:
 
 Do not duplicate one normative value in several places. Choose one canonical anchor and reference it elsewhere.
 
+### Atomic requirements and verification {#atomic-requirements}
+
+New or migrated normative text MUST be divided into independently verifiable obligations. Separate admission conditions, successful behavior, failure handling and side effects when they can fail independently. Do not split an exact schema into duplicated definitions. An ordered protocol or schema may remain one contract, with separately addressable additional constraints.
+
+Each leaf MUST have a permanent ID such as `PR-042` and a literal matching anchor. Allocate the next unused ID; do not renumber on reorder or reuse a removed ID. Keep retired IDs as tombstones with replacement pointers. Full `spec://` addresses remain mandatory in persisted links; short IDs are display/search conveniences only. Existing section anchors remain valid group addresses, but are not sufficient test targets.
+
+A leaf MUST declare **Normative**, **Verification** (observable acceptance criteria), **Method** (`auto`, `manual`, `mixed`) and **Applies** (`current`, `historical`, `deferred`). Historical and deferred content is visible in reports but is not counted as a current obligation. Applicability changes require decision authority; implementation state never determines applicability.
+
+**Rationale**, **Alternatives**, **Reconsider when** and **Traceability** MAY be inherited from the containing decision section. Local overrides MUST be explicit. Manual or mixed verification MUST additionally declare **Manual rationale**. Summaries, acceptance checklists and invariants MUST refer to the canonical leaves rather than introduce independent copies of normative decisions.
+
+Automatic links MUST be declared on individual pytest functions or parameters with `pytest.mark.spec` and full atomic addresses. Module/class blanket marks are prohibited. Non-product checks MAY use `spec_exempt(reason=...)`; this is not an exception from a product requirement's verification obligation. A test marker claims only what the assertions actually check. Parameter-specific behavior MUST use parameter-specific marks when different cases check different requirements.
+
+Manual procedures and their requirement links live in `specs/verification.toml`. Each procedure requires a permanent ID, owner, rationale, reproducible steps and expected result. Manual results require timestamp, reviewer, evidence reference and matching HEAD/input fingerprint. A procedure's existence, an automated link, a passing run and human semantic acceptance are separate facts.
+
+The initial gap inventory authorized by the 2026-10-13 implementation plan is frozen in the registry's `baseline` records. Open `gaps` refer to those records and name the owner, reason and closure condition. An allowance is valid only for its original requirement/verification fingerprint and missing verification dimension. Ordinary changes may remove allowances, not expand them; a separate Project owner decision and coherent reviewed baseline change are required for expansion. The checker compares the baseline to HEAD; hooks complement human review and are not an approval authority.
+
+For every normative edit, inspect the linked assertions and manual criteria for semantic sufficiency, update links/procedures/gaps coherently, and rerun affected checks. A checker cannot infer semantic coverage from an assertion or certify atomicity from prose. Report known partial coverage explicitly even when some tests are linked. Old evidence is `STALE` after its revision or input fingerprint changes; skipped, expected-failing, unexecuted or partial runs do not imply acceptance.
+
 ## Edit Modes {#edit-modes}
 
 ### Spec-first {#spec-first}

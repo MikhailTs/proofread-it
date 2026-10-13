@@ -2,7 +2,16 @@
 
 from pathlib import Path
 
+import pytest
 
+
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-026",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-027",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-127",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-128",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-132",
+)
 def test_default_hotkeys_route_action_and_allow_profile_override() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -17,6 +26,9 @@ def test_default_hotkeys_route_action_and_allow_profile_override() -> None:
     assert "python -m proofread_it.source_check" in script
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-013",
+)
 def test_repository_paths_are_relative_to_the_automation_file() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -26,6 +38,9 @@ def test_repository_paths_are_relative_to_the_automation_file() -> None:
     assert "ProjectRoot := A_ScriptDir" not in script
 
 
+@pytest.mark.spec_exempt(
+    reason='Documentation consistency check; does not execute or prove the described acceptance behavior.',
+)
 def test_windows_acceptance_documents_credential_free_automation_startup() -> None:
     instructions = Path("docs/windows-acceptance.md").read_text(encoding="utf-8")
 
@@ -40,6 +55,9 @@ def test_windows_acceptance_documents_credential_free_automation_startup() -> No
     assert "concurrency.lock_path" in instructions
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-059",
+)
 def test_automation_never_reads_or_receives_the_api_credential() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -48,6 +66,11 @@ def test_automation_never_reads_or_receives_the_api_credential() -> None:
     assert "scripts\\invoke.ps1" in script
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-087",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-088",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-089",
+)
 def test_source_exclusions_are_checked_before_clipboard_capture_and_backend_invocation() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -59,6 +82,9 @@ def test_source_exclusions_are_checked_before_clipboard_capture_and_backend_invo
     assert policy_run < blocked_guard < clipboard_capture < backend_run
 
 
+@pytest.mark.spec_exempt(
+    reason='Hidden helper console is an implementation detail, not an independently approved product requirement.',
+)
 def test_policy_and_backend_processes_cannot_show_a_focus_stealing_console() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -70,6 +96,9 @@ def test_policy_and_backend_processes_cannot_show_a_focus_stealing_console() -> 
     assert "-ExecutionPolicy Bypass -File" in script
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-136",
+)
 def test_child_process_wait_allows_duplicate_hotkey_threads_to_run_immediately() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 

@@ -35,6 +35,10 @@ def _write_settings(path: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-124",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_empty_selection_logs_source_but_never_stale_text(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -61,6 +65,10 @@ def test_empty_selection_logs_source_but_never_stale_text(
     assert "stale clipboard text" not in (tmp_path / "events.jsonl").read_text(encoding="utf-8")
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-139",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+)
 def test_credential_failure_logs_captured_text_but_redacts_a_known_key(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -88,6 +96,10 @@ def test_credential_failure_logs_captured_text_but_redacts_a_known_key(
     assert sentinel not in raw_log
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-138",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_invalid_settings_use_recoverable_log_path(tmp_path: Path) -> None:
     settings_path = tmp_path / "settings.json"
     settings_path.write_text(
@@ -111,6 +123,9 @@ def test_invalid_settings_use_recoverable_log_path(tmp_path: Path) -> None:
     assert event["logical_request"] is None
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-146",
+)
 def test_excluded_source_text_is_not_logged_by_credential_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -141,6 +156,9 @@ def test_excluded_source_text_is_not_logged_by_credential_failure(
     assert "private selection" not in raw_log
 
 
+@pytest.mark.spec_exempt(
+    reason='Best-effort logging when no path is recoverable; implementation boundary beyond the logging contract.',
+)
 def test_unreadable_settings_without_log_path_cannot_log(tmp_path: Path) -> None:
     logged = log_preflight_failure(
         tmp_path / "missing.json",

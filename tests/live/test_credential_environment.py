@@ -11,6 +11,9 @@ from proofread_it.providers.credentials import resolve_api_key
 _LIVE_SETTINGS_ENV = "PROOFREAD_IT_LIVE_SETTINGS_PATH"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-161",
+)
 @pytest.mark.live
 def test_configured_api_key_is_available_to_the_live_python_process() -> None:
     settings_path = os.environ.get(_LIVE_SETTINGS_ENV)

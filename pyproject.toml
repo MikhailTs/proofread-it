@@ -28,9 +28,11 @@ packages = ["src/proofread_it"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
-addopts = ["--strict-config", "--strict-markers", "-m", "not live and not credential_store"]
+pythonpath = ["src", "."]
+addopts = ["-p", "tools.spec_traceability.pytest_plugin", "--strict-config", "--strict-markers", "-m", "not live and not credential_store"]
 markers = [
+    "spec(*addresses): full addresses of atomic requirements checked by this case",
+    "spec_exempt(reason): justified non-product test without a normative requirement",
     "credential_store: explicitly mutates one temporary Windows generic credential",
     "live: resolves the configured real credential and may make billable API requests",
 ]

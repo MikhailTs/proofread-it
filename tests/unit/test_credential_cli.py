@@ -53,6 +53,10 @@ def _write_settings(path: Path, source: str = "windows_credential_manager") -> N
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-073",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-072",
+)
 def test_set_prompts_for_and_writes_the_key_without_printing_it(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
@@ -74,6 +78,9 @@ def test_set_prompts_for_and_writes_the_key_without_printing_it(
     assert sentinel not in captured.out + captured.err
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-073",
+)
 def test_remove_deletes_only_the_configured_target(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
@@ -89,6 +96,10 @@ def test_remove_deletes_only_the_configured_target(
     assert "ProofreadIt/Test" in capsys.readouterr().out
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-063",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-073",
+)
 def test_file_source_cannot_be_managed_as_a_windows_credential(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
@@ -108,6 +119,10 @@ def test_file_source_cannot_be_managed_as_a_windows_credential(
     assert "must-not-be-read" not in captured.out + captured.err
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-059",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-073",
+)
 def test_powershell_management_wrapper_never_accepts_or_reads_the_key() -> None:
     wrapper = Path("scripts/manage-credential.ps1").read_text(encoding="utf-8")
 

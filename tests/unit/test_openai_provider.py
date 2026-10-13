@@ -138,6 +138,20 @@ def _factory_for(
     return factory
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-005",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-042",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-051",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-052",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-054",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-055",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-056",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-057",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-058",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-061",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-112",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-140",
+)
 def test_maps_the_logical_request_to_one_stateless_strict_response_call() -> None:
     client = _FakeClient()
     constructor_calls: list[dict[str, object]] = []
@@ -196,6 +210,10 @@ def _status_error(
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-138",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-139",
+)
 @pytest.mark.parametrize(
     ("sdk_error", "expected_error"),
     [
@@ -254,6 +272,9 @@ def test_translates_sdk_errors_without_exposing_provider_details(
     assert _SENTINEL_KEY not in repr(diagnostics)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-105",
+)
 def test_rejects_an_invalid_logical_envelope_before_calling_the_sdk() -> None:
     client = _FakeClient()
     provider = OpenAIProvider(
@@ -269,6 +290,12 @@ def test_rejects_an_invalid_logical_envelope_before_calling_the_sdk() -> None:
     assert client.responses.calls == []
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-053",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-141",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-142",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-143",
+)
 def test_configured_sdk_retries_are_reported_with_the_previous_http_status() -> None:
     attempts = 0
     created_clients: list[OpenAI] = []
@@ -326,6 +353,12 @@ def test_configured_sdk_retries_are_reported_with_the_previous_http_status() -> 
     ]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-053",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-141",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-142",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+)
 def test_transport_retry_is_reported_without_request_or_header_data() -> None:
     attempts = 0
     created_clients: list[OpenAI] = []

@@ -36,6 +36,11 @@ def _write_settings(path: Path) -> None:
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-090",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-093",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-146",
+)
 @pytest.mark.parametrize(
     ("requested_profile", "expected_profile"),
     [(None, "alternate"), ("proofread", "proofread")],
@@ -87,6 +92,9 @@ def test_blocked_source_is_logged_without_text_request_response_or_credential(
     assert "response" not in event
 
 
+@pytest.mark.spec_exempt(
+    reason='Source-check preflight no-op logging detail; blocked events carry the normative contract.',
+)
 def test_allowed_source_returns_success_without_creating_a_log(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -111,6 +119,10 @@ def test_allowed_source_returns_success_without_creating_a_log(
     assert not (tmp_path / "events.jsonl").exists()
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-138",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_invalid_settings_are_logged_when_the_log_path_is_recoverable(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

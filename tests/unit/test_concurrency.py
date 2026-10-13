@@ -13,6 +13,10 @@ from proofread_it.concurrency import (
 )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-135",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-137",
+)
 def test_second_lock_is_rejected_without_waiting(tmp_path: Path) -> None:
     lock_path = tmp_path / "nested" / "request.lock"
 
@@ -26,6 +30,9 @@ def test_second_lock_is_rejected_without_waiting(tmp_path: Path) -> None:
     assert lock_path.is_file()
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-137",
+)
 def test_lock_is_released_after_failure(tmp_path: Path) -> None:
     lock_path = tmp_path / "request.lock"
 
@@ -36,6 +43,10 @@ def test_lock_is_released_after_failure(tmp_path: Path) -> None:
         pass
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-135",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-137",
+)
 def test_lock_excludes_another_backend_process(tmp_path: Path) -> None:
     lock_path = tmp_path / "request.lock"
     holder_code = """

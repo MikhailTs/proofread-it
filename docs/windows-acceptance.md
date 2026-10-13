@@ -1,5 +1,9 @@
 # Windows acceptance
 
+Current manual scenario IDs, full requirement addresses, steps and expected results are in `specs/verification.toml` (`MAN-PR-*`). This document supplies shared desktop procedures. Generate `uv run python -m tools.spec_traceability report` before a review and record each selected scenario's outcome, reviewer, UTC time, evidence, HEAD and input fingerprint in `manual_results`; unperformed scenarios remain `NOT_RUN`. Historical MVP results in `release-checklist.md` do not establish current acceptance.
+
+Key current contracts: `spec://proofreader/DESKTOP-ASSISTANT#PR-011` and `spec://proofreader/DESKTOP-ASSISTANT#PR-012` (entry modes); `spec://proofreader/DESKTOP-ASSISTANT#PR-070` (no credential fallback); `spec://proofreader/DESKTOP-ASSISTANT#PR-125` (clipboard restoration); `spec://proofreader/DESKTOP-ASSISTANT#PR-130` and `spec://proofreader/DESKTOP-ASSISTANT#PR-131` (result actions); `spec://proofreader/DESKTOP-ASSISTANT#PR-136` (duplicate rejection). The generated report contains the complete mapping.
+
 ## Credential sources
 
 The shipped schema-version-2 configuration selects Windows Credential Manager target `ProofreadIt/OpenAIApiKey`. Store or replace the key without placing it in command arguments:

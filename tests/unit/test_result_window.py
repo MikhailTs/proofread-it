@@ -9,6 +9,10 @@ import pytest
 from proofread_it.presentation import result_window
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-130",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-159",
+)
 def test_show_result_supplies_both_fields_to_renderer(monkeypatch: pytest.MonkeyPatch) -> None:
     rendered: list[result_window.ResultView] = []
     monkeypatch.setattr(result_window, "_show_tkinter_window", rendered.append)
@@ -80,6 +84,9 @@ def _event(widget: _TextStub) -> Any:
     return SimpleNamespace(widget=widget)
 
 
+@pytest.mark.spec_exempt(
+    reason='Widget focus and selection implementation detail; product requirements only mandate exposing result fields and copying final text.',
+)
 def test_result_text_is_focusable_read_only_and_has_copy_shortcuts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -101,6 +108,9 @@ def test_result_text_is_focusable_read_only_and_has_copy_shortcuts(
     assert widget.bindings["<Button-1>"][1] == "+"
 
 
+@pytest.mark.spec_exempt(
+    reason='Widget selection convenience; no separate normative requirement.',
+)
 def test_click_focuses_disabled_text_and_control_a_selects_it() -> None:
     widget = _TextStub()
 
@@ -114,6 +124,9 @@ def test_click_focuses_disabled_text_and_control_a_selects_it() -> None:
     assert binding_result == "break"
 
 
+@pytest.mark.spec_exempt(
+    reason='Partial widget-selection copying is an implementation convenience beyond final-text copying.',
+)
 def test_control_c_copies_selected_text(monkeypatch: pytest.MonkeyPatch) -> None:
     widget = _TextStub()
     copied: list[str] = []
@@ -125,6 +138,9 @@ def test_control_c_copies_selected_text(monkeypatch: pytest.MonkeyPatch) -> None
     assert binding_result == "break"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_copy_text_replaces_clipboard_with_complete_result(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -137,6 +153,9 @@ def test_copy_text_replaces_clipboard_with_complete_result(
     assert copied == ["Complete corrected result"]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_copy_text_normalizes_line_breaks_before_windows_clipboard(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -154,6 +173,9 @@ def test_copy_text_normalizes_line_breaks_before_windows_clipboard(
     ]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_tk_clipboard_fallback_flushes_data_before_owner_closes() -> None:
     widget = _TextStub()
 

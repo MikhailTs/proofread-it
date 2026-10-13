@@ -15,12 +15,18 @@ $ruffCheck = @{
 $mypyCheck = @{
     Name = "mypy"
     Command = "uv"
-    Arguments = @("run", "--project", $projectRoot, "--no-sync", "mypy", "src")
+    Arguments = @("run", "--project", $projectRoot, "--no-sync", "mypy", "src", "tools")
+}
+$specCheck = @{
+    Name = "Specification traceability (collection only)"
+    Command = "uv"
+    Arguments = @("run", "--project", $projectRoot, "--no-sync", "python", "-m", "tools.spec_traceability", "check")
 }
 
 if ($Fast) {
     $suiteName = "Fast checks"
     $checks = @(
+        $specCheck,
         $ruffCheck,
         $mypyCheck,
         @{
@@ -32,13 +38,20 @@ if ($Fast) {
 } else {
     $suiteName = "All checks"
     $checks = @(
+        $specCheck,
         @{
             Name = "pytest"
             Command = "uv"
             Arguments = @(
                 "run", "--project", $projectRoot, "--no-sync",
-                "pytest", "-q", "-p", "no:cacheprovider"
+                "pytest", "-q", "-p", "no:cacheprovider",
+                "--spec-report", "artifacts/spec-traceability"
             )
+        },
+        @{
+            Name = "Specification verification report"
+            Command = "uv"
+            Arguments = @("run", "--project", $projectRoot, "--no-sync", "python", "-m", "tools.spec_traceability", "report")
         },
         $ruffCheck,
         $mypyCheck,
@@ -72,6 +85,13 @@ try {
                     $name, $checkStopwatch.Elapsed.TotalSeconds, $checkExitCode
             )
             $exitCode = $checkExitCode
+            if ($name -eq "pytest") {
+                # Preserve failure/partial-run evidence while retaining pytest's exit code.
+                & uv run --project $projectRoot --no-sync python -m tools.spec_traceability report
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Host "Specification report could not be generated; inspect run.json and the errors above."
+                }
+            }
             break
         }
 

@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass, field
 
+import pytest
+
 from proofread_it.models import LogicalRequest
 from proofread_it.providers.base import Provider, ProviderResponse
 
@@ -25,6 +27,10 @@ def _send_through_boundary(provider: Provider, request: LogicalRequest) -> Provi
     return provider.send(request)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-050",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-159",
+)
 def test_provider_boundary_accepts_a_network_free_fake() -> None:
     provider = _FakeProvider()
     request: LogicalRequest = {"parts": []}

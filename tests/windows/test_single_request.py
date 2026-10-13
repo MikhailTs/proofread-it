@@ -2,7 +2,12 @@
 
 from pathlib import Path
 
+import pytest
 
+
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-136",
+)
 def test_repeated_hotkey_is_rejected_before_observation_or_clipboard_capture() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -21,6 +26,10 @@ def test_repeated_hotkey_is_rejected_before_observation_or_clipboard_capture() -
     assert window_observation < clipboard_capture
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-136",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-137",
+)
 def test_cross_host_guard_is_nonblocking_and_released_after_every_action() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -42,6 +51,9 @@ def test_cross_host_guard_is_nonblocking_and_released_after_every_action() -> No
     assert script.count('DllCall("Kernel32\\CloseHandle", "Ptr", mutexHandle)') == 2
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-137",
+)
 def test_active_guard_is_released_and_duplicate_script_launch_is_ignored() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 

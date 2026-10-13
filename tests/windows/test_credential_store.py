@@ -7,6 +7,10 @@ import pytest
 from proofread_it.providers.credentials import WindowsCredentialStore
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-064",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-073",
+)
 @pytest.mark.credential_store
 def test_generic_credential_round_trip_uses_a_temporary_target() -> None:
     target = f"ProofreadIt/Test/{uuid4()}"

@@ -70,6 +70,11 @@ exit /b %ERRORLEVEL%
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-122",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-123",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-125",
+)
 def test_capture_clears_stale_data_waits_and_restores_clipboard() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -80,6 +85,9 @@ def test_capture_clears_stale_data_waits_and_restores_clipboard() -> None:
     assert "A_Clipboard := clipboardBackup" in script
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-124",
+)
 def test_backend_runs_only_with_usable_text_outside_the_command_line() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -92,6 +100,9 @@ def test_backend_runs_only_with_usable_text_outside_the_command_line() -> None:
     assert "selectedText" not in script[script.index("command := Format(") : backend_run]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-088",
+)
 def test_blocked_source_returns_before_clipboard_capture() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -102,6 +113,9 @@ def test_blocked_source_returns_before_clipboard_capture() -> None:
     assert blocked_guard < blocked_return < clipboard_capture
 
 
+@pytest.mark.spec_exempt(
+    reason='Source-stability safeguard is an implementation detail stronger than the original observation-before-capture requirement.',
+)
 def test_changed_active_window_returns_before_clipboard_capture() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -112,6 +126,9 @@ def test_changed_active_window_returns_before_clipboard_capture() -> None:
     assert stability_guard < retry_message < clipboard_capture
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_pre_capture_failures_are_logged_without_selected_text() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -122,6 +139,11 @@ def test_pre_capture_failures_are_logged_without_selected_text() -> None:
     assert 'EnvSet("PROOFREAD_IT_SOURCE_TEXT", selectedText)' in script[selection_empty:backend_run]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-120",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-126",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_copy_final_uses_only_successful_backend_stdout() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -131,6 +153,9 @@ def test_copy_final_uses_only_successful_backend_stdout() -> None:
     assert exit_check < clipboard_write
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_captured_backend_output_is_decoded_as_utf8() -> None:
     script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
 
@@ -141,6 +166,10 @@ def test_captured_backend_output_is_decoded_as_utf8() -> None:
     assert 'StrReplace(normalizedText, "`n", "`r`n")' in script
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-126",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_copy_final_preserves_unicode_and_logical_line_breaks_in_clipboard(
     tmp_path: Path,
 ) -> None:
@@ -214,6 +243,11 @@ def test_copy_final_preserves_unicode_and_logical_line_breaks_in_clipboard(
     assert blank_line_marker_path.read_bytes() == b"First line\r\n\r\nThird line"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-122",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-123",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-125",
+)
 def test_full_wrapper_capture_and_clipboard_path_preserves_d1(tmp_path: Path) -> None:
     repository_root = Path(__file__).parents[2]
     executable = _autohotkey_executable(repository_root)
@@ -308,6 +342,9 @@ def test_full_wrapper_capture_and_clipboard_path_preserves_d1(tmp_path: Path) ->
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_result_window_copy_persists_after_tk_owner_closes(tmp_path: Path) -> None:
     repository_root = Path(__file__).parents[2]
     executable = _autohotkey_executable(repository_root)

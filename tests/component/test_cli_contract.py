@@ -89,6 +89,15 @@ def _connect_fake_provider(monkeypatch: pytest.MonkeyPatch, provider: _FakeProvi
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-052",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-095",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-119",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-130",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-159",
+)
 def test_cli_sends_captured_text_and_shows_the_validated_result(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -135,6 +144,10 @@ def test_cli_sends_captured_text_and_shows_the_validated_result(
     assert _SENTINEL_KEY not in (tmp_path / "events.jsonl").read_text(encoding="utf-8")
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-119",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_copy_final_writes_only_validated_text_to_stdout(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -166,6 +179,9 @@ def test_copy_final_writes_only_validated_text_to_stdout(
     assert shown_results == []
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-128",
+)
 @pytest.mark.parametrize(
     ("requested_profile", "expected_profile"),
     [(None, "alternate"), ("proofread", "proofread")],
@@ -208,6 +224,11 @@ def test_cli_uses_configured_default_unless_profile_is_explicit(
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-069",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-138",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-139",
+)
 def test_missing_credential_fails_before_constructing_the_provider(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -252,6 +273,10 @@ def test_missing_credential_fails_before_constructing_the_provider(
     assert event["error"]["type"] == "CredentialError"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-071",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-124",
+)
 @pytest.mark.parametrize("source_text", [None, " ", "\t", "\r\n", " \t\r\n"])
 def test_empty_or_whitespace_selection_is_logged_without_reading_the_credential(
     tmp_path: Path,
@@ -281,6 +306,10 @@ def test_empty_or_whitespace_selection_is_logged_without_reading_the_credential(
     assert event["api"] is None
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-071",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-138",
+)
 def test_invalid_profile_is_logged_before_credential_access(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -304,6 +333,12 @@ def test_invalid_profile_is_logged_before_credential_access(
     assert event["error"]["type"] == "ConfigurationError"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-071",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-089",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-090",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-093",
+)
 def test_excluded_source_fails_before_reading_credentials_or_constructing_provider(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -347,6 +382,11 @@ def test_excluded_source_fails_before_reading_credentials_or_constructing_provid
     assert "must-not-be-sent" not in raw_log
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-071",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-135",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-136",
+)
 def test_parallel_invocation_is_rejected_before_credentials_or_provider(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

@@ -221,6 +221,7 @@ __marimo__/
 .codex/
 .env.*
 logs/
+artifacts/spec-traceability/
 .DS_Store
 Thumbs.db
 !automation/windows/lib/

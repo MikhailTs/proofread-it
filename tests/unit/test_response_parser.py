@@ -6,6 +6,11 @@ from proofread_it.errors import MalformedResponseError
 from proofread_it.responses.parser import ProofreadingResult, parse_response
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-116",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-117",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-118",
+)
 def test_parses_populated_and_empty_correction_lists() -> None:
     assert parse_response(
         '{"corrections":["Fix agreement."],"final_text":"She goes."}'
@@ -15,6 +20,10 @@ def test_parses_populated_and_empty_correction_lists() -> None:
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-116",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-113",
+)
 @pytest.mark.parametrize(
     "output_text",
     [

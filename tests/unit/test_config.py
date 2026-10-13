@@ -49,6 +49,9 @@ def _legacy_settings_payload(log_path: str) -> dict[str, object]:
     return payload
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-147",
+)
 def test_log_path_is_resolved_relative_to_settings_file(tmp_path: Path) -> None:
     settings_path = tmp_path / "config" / "settings.json"
     settings_path.parent.mkdir()
@@ -62,6 +65,9 @@ def test_log_path_is_resolved_relative_to_settings_file(tmp_path: Path) -> None:
     assert settings.logging.path == tmp_path / "logs" / "events.jsonl"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-137",
+)
 def test_lock_path_is_resolved_relative_to_settings_file(tmp_path: Path) -> None:
     settings_path = tmp_path / "config" / "settings.json"
     settings_path.parent.mkdir()
@@ -74,6 +80,9 @@ def test_lock_path_is_resolved_relative_to_settings_file(tmp_path: Path) -> None
     assert settings.concurrency.lock_path == tmp_path / "runtime" / "request.lock"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-138",
+)
 @pytest.mark.parametrize("value", [None, "", "   "])
 def test_invalid_concurrency_lock_path_is_rejected(tmp_path: Path, value: object) -> None:
     settings_path = tmp_path / "settings.json"
@@ -85,6 +94,9 @@ def test_invalid_concurrency_lock_path_is_rejected(tmp_path: Path, value: object
         load_settings(settings_path)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-023",
+)
 def test_boolean_schema_version_is_rejected(tmp_path: Path) -> None:
     settings_path = tmp_path / "settings.json"
     payload = _settings_payload("events.jsonl")
@@ -98,6 +110,9 @@ def test_boolean_schema_version_is_rejected(tmp_path: Path) -> None:
         load_settings(settings_path)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-030",
+)
 @pytest.mark.parametrize(
     "api_key_env",
     [None, "", " OPENAI_API_KEY", "OPENAI_API_KEY ", "INVALID=NAME", "INVALID\x00NAME"],
@@ -117,6 +132,12 @@ def test_invalid_api_key_environment_variable_name_is_rejected(
         load_settings(settings_path)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-023",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-029",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-031",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-067",
+)
 def test_schema_version_one_maps_to_the_legacy_file_source(tmp_path: Path) -> None:
     settings_path = tmp_path / "settings.json"
     settings_path.write_text(
@@ -135,14 +156,12 @@ def test_schema_version_one_maps_to_the_legacy_file_source(tmp_path: Path) -> No
 @pytest.mark.parametrize(
     ("credential", "error_path"),
     [
-        (None, "settings.credential"),
-        ({"source": "automatic"}, "settings.credential.source"),
-        ({"source": "file", "target": "unused"}, "settings.credential.target"),
-        ({"source": "windows_credential_manager"}, "settings.credential.target"),
-        (
-            {"source": "windows_credential_manager", "target": " ProofreadIt/Test"},
-            "settings.credential.target",
-        ),
+        pytest.param(None, "settings.credential", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-032")),
+        pytest.param({"source": "automatic"}, "settings.credential.source", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-033")),
+        pytest.param({"source": "file", "target": "unused"}, "settings.credential.target", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-035")),
+        pytest.param({"source": "windows_credential_manager"}, "settings.credential.target", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-034")),
+        pytest.param({"source": "windows_credential_manager", "target": " ProofreadIt/Test"},
+            "settings.credential.target", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-034")),
     ],
 )
 def test_invalid_schema_version_two_credential_is_rejected(
@@ -159,6 +178,11 @@ def test_invalid_schema_version_two_credential_is_rejected(
         load_settings(settings_path)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-023",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-035",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-063",
+)
 def test_schema_version_two_accepts_explicit_file_source(tmp_path: Path) -> None:
     settings_path = tmp_path / "settings.json"
     payload = _settings_payload("events.jsonl")
@@ -175,13 +199,13 @@ def test_schema_version_two_accepts_explicit_file_source(tmp_path: Path) -> None
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("model", ""),
-        ("model", " gpt-5.6-luna"),
-        ("timeout_seconds", 0),
-        ("timeout_seconds", True),
-        ("max_output_tokens", -1),
-        ("retry_count", -1),
-        ("retry_count", False),
+        pytest.param("model", "", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-037")),
+        pytest.param("model", " gpt-5.6-luna", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-037")),
+        pytest.param("timeout_seconds", 0, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-038")),
+        pytest.param("timeout_seconds", True, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-038")),
+        pytest.param("max_output_tokens", -1, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-039")),
+        pytest.param("retry_count", -1, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-040")),
+        pytest.param("retry_count", False, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-040")),
     ],
 )
 def test_invalid_api_settings_identify_the_failing_field(
@@ -200,6 +224,9 @@ def test_invalid_api_settings_identify_the_failing_field(
         load_settings(settings_path)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-032",
+)
 def test_unknown_api_setting_is_rejected(tmp_path: Path) -> None:
     settings_path = tmp_path / "settings.json"
     payload = _settings_payload("events.jsonl")
@@ -212,6 +239,10 @@ def test_unknown_api_setting_is_rejected(tmp_path: Path) -> None:
         load_settings(settings_path)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-045",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-049",
+)
 def test_loads_configurable_source_exclusions(tmp_path: Path) -> None:
     settings_path = tmp_path / "settings.json"
     settings_path.write_text(json.dumps(_settings_payload("events.jsonl")), encoding="utf-8")
@@ -222,6 +253,9 @@ def test_loads_configurable_source_exclusions(tmp_path: Path) -> None:
     assert settings.context.exclusions.window_title_words == ("password",)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-045",
+)
 @pytest.mark.parametrize(
     ("field", "value"),
     [
@@ -250,6 +284,12 @@ def test_invalid_exclusions_identify_the_failing_field(
         load_settings(settings_path)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-014",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-075",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-084",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-128",
+)
 def test_default_profile_name_from_settings_selects_profile(tmp_path: Path) -> None:
     settings_path = tmp_path / "settings.json"
     profiles_path = tmp_path / "profiles.json"
@@ -281,17 +321,13 @@ def test_default_profile_name_from_settings_selects_profile(tmp_path: Path) -> N
 @pytest.mark.parametrize(
     ("profile_change", "error_path"),
     [
-        ({"schema_version": 2}, "profiles.schema_version"),
-        ({"remove": "task"}, "profiles.profiles.proofread.task"),
-        ({"extra": {"temperature": 0}}, "profiles.profiles.proofread.temperature"),
-        (
-            {"context_fields": ["window_title", "window_title"]},
-            "profiles.profiles.proofread.context_fields",
-        ),
-        (
-            {"context_fields": ["window_title", "clipboard_text"]},
-            "profiles.profiles.proofread.context_fields",
-        ),
+        pytest.param({"schema_version": 2}, "profiles.schema_version", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-024")),
+        pytest.param({"remove": "task"}, "profiles.profiles.proofread.task", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-017")),
+        pytest.param({"extra": {"temperature": 0}}, "profiles.profiles.proofread.temperature", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-017")),
+        pytest.param({"context_fields": ["window_title", "window_title"]},
+            "profiles.profiles.proofread.context_fields", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-020")),
+        pytest.param({"context_fields": ["window_title", "clipboard_text"]},
+            "profiles.profiles.proofread.context_fields", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-020")),
     ],
 )
 def test_invalid_profile_documents_identify_the_failing_field(

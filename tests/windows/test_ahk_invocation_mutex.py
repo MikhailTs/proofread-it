@@ -53,6 +53,9 @@ def _read_marker(path: Path) -> str:
     return path.read_text(encoding="utf-8-sig")
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-137",
+)
 def test_separate_hosts_reject_overlap_and_recover_after_owner_exit(tmp_path: Path) -> None:
     repository_root = Path(__file__).parents[2]
     executable = _autohotkey_executable(repository_root)

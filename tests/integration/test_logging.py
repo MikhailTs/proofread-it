@@ -3,9 +3,14 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from proofread_it.app_logging import log_event, log_invocation
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_invocations_are_appended_to_one_json_lines_file(tmp_path: Path) -> None:
     log_path = tmp_path / "proofread-it.jsonl"
 
@@ -38,6 +43,10 @@ def test_invocations_are_appended_to_one_json_lines_file(tmp_path: Path) -> None
     ]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-061",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+)
 def test_nested_credentials_and_authorization_values_are_redacted(tmp_path: Path) -> None:
     log_path = tmp_path / "proofread-it.jsonl"
     sentinel = "logging-sentinel-key"

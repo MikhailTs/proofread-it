@@ -14,6 +14,12 @@ from proofread_it.requests.builder import build_request
 _LIVE_SETTINGS_ENV = "PROOFREAD_IT_LIVE_SETTINGS_PATH"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-053",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-055",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-116",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-161",
+)
 @pytest.mark.live
 def test_openai_api_returns_the_strict_proofreading_shape() -> None:
     settings_value = os.environ.get(_LIVE_SETTINGS_ENV)

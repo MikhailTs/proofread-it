@@ -74,6 +74,9 @@ def _run_wrapper(
     )
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-128",
+)
 @pytest.mark.parametrize("profile", [None, "alternate"])
 def test_wrapper_only_forwards_backend_arguments(
     tmp_path: Path,
@@ -97,6 +100,10 @@ def test_wrapper_only_forwards_backend_arguments(
         assert f"--profile {profile}" in backend_arguments
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-059",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-060",
+)
 def test_wrapper_contains_no_credential_transport_or_storage_access() -> None:
     wrapper = Path("scripts/invoke.ps1").read_text(encoding="utf-8")
 
@@ -110,6 +117,9 @@ def test_wrapper_contains_no_credential_transport_or_storage_access() -> None:
     assert 'SetEnvironmentVariable($pythonIoEncodingEnv, "utf-8", "Process")' in wrapper
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
+)
 def test_wrapper_round_trips_unicode_backend_output_as_utf8(tmp_path: Path) -> None:
     repository_root = Path(__file__).parents[2]
     settings_path = tmp_path / "settings.json"

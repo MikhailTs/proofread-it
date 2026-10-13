@@ -73,6 +73,12 @@ def _event(log_path: Path) -> dict[str, object]:
     return json.loads(log_path.read_text(encoding="utf-8"))
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-095",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-119",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+)
 def test_sends_once_validates_and_logs_the_complete_response(tmp_path: Path) -> None:
     log_path = tmp_path / "events.jsonl"
     provider = _FakeProvider(
@@ -136,6 +142,11 @@ def test_sends_once_validates_and_logs_the_complete_response(tmp_path: Path) -> 
     assert '"Authorization":"[REDACTED]"' in raw_log
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-113",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-119",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_logs_raw_response_before_rejecting_malformed_model_output(tmp_path: Path) -> None:
     log_path = tmp_path / "events.jsonl"
     provider = _FakeProvider(
@@ -167,6 +178,10 @@ def test_logs_raw_response_before_rejecting_malformed_model_output(tmp_path: Pat
     assert event["error"]["type"] == "MalformedResponseError"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-139",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+)
 def test_logs_a_credential_safe_provider_failure(tmp_path: Path) -> None:
     log_path = tmp_path / "events.jsonl"
     provider = _FakeProvider(
@@ -194,6 +209,10 @@ def test_logs_a_credential_safe_provider_failure(tmp_path: Path) -> None:
     assert "Bearer [REDACTED]" in raw_log
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-139",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+)
 def test_logs_safe_provider_diagnostics_without_raw_provider_message(tmp_path: Path) -> None:
     log_path = tmp_path / "events.jsonl"
     provider = _FakeProvider(
@@ -226,6 +245,9 @@ def test_logs_safe_provider_diagnostics_without_raw_provider_message(tmp_path: P
     }
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_logs_retry_events_observed_during_the_provider_call(tmp_path: Path) -> None:
     log_path = tmp_path / "events.jsonl"
     retry_events: list[RetryEvent] = []
@@ -260,6 +282,9 @@ def test_logs_retry_events_observed_during_the_provider_call(tmp_path: Path) -> 
     ]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+)
 def test_logs_retry_events_when_the_provider_exhausts_retries(tmp_path: Path) -> None:
     log_path = tmp_path / "events.jsonl"
     retry_events: list[RetryEvent] = []
@@ -291,6 +316,12 @@ def test_logs_retry_events_when_the_provider_exhausts_retries(tmp_path: Path) ->
     ]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-053",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-141",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-145",
+)
 def test_real_sdk_retry_is_included_in_the_completed_invocation_log(tmp_path: Path) -> None:
     log_path = tmp_path / "events.jsonl"
     settings = _settings(log_path)

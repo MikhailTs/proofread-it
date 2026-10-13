@@ -2,9 +2,18 @@
 
 from pathlib import Path
 
+import pytest
+
 from proofread_it.config.loader import load_default_profile, load_settings
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-036",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-041",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-048",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-075",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-085",
+)
 def test_shipped_default_profile_loads_with_the_accepted_contract() -> None:
     repository_root = Path(__file__).parents[2]
 

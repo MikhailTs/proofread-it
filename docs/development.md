@@ -7,12 +7,12 @@ uv sync --dev
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1
 ```
 
-The verification script fails fast and reports per-stage and total durations. It runs the offline test suite, Ruff, mypy, and `git diff --check`. To run an individual check:
+The verification script fails fast and reports per-stage and total durations. It validates specification links using full pytest collection, runs the offline suite with revision-bound evidence, generates the specification report, runs Ruff and mypy (application and development tooling), and checks `git diff --check`. A failed pytest run still produces its report before the script returns the failing exit code. To run an individual check:
 
 ```powershell
 uv run pytest
 uv run ruff check .
-uv run mypy src
+uv run mypy src tools
 ```
 
 ## Git hooks
@@ -23,13 +23,62 @@ Enable the repository-managed hooks once after cloning:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-hooks.ps1
 ```
 
-The installer sets the checkout-local `core.hooksPath` to `.githooks` and refuses to replace a different existing value unless `-Force` is supplied. The `pre-commit` hook runs the fast offline checks: whole-checkout Ruff and mypy followed by `git diff --cached --check` for the staged diff. The `pre-push` hook runs the complete `scripts/check.ps1`, including the offline pytest suite. Both hooks can be bypassed with Git's `--no-verify` option and therefore complement rather than replace continuous integration.
+The installer sets the checkout-local `core.hooksPath` to `.githooks` and refuses to replace a different existing value unless `-Force` is supplied. The `pre-commit` hook runs the fast offline checks: specification structure and full test collection (no execution), whole-checkout Ruff and mypy, then `git diff --cached --check` for the staged diff. The `pre-push` hook runs the complete `scripts/check.ps1`, including the offline pytest suite and specification report. Both hooks can be bypassed with Git's `--no-verify` option and therefore complement human review; this repository currently has no hosted CI workflow. Whole-checkout validation does not certify a partially staged commit: stage a coherent change and review its staged diff.
 
 The fast checks can also be run directly:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-fast.ps1
 ```
+
+## Specification requirements and verification
+
+The full format and change policy are in `specs/SPEC-PROTOCOL.md`, section `atomic-requirements`. The current migration review table is [spec-requirement-migration.md](spec-requirement-migration.md). The product specification remains the sole source of required behavior; reports and test mappings are derived evidence.
+
+```powershell
+uv run --no-sync python -m tools.spec_traceability check
+uv run --no-sync python -m tools.spec_traceability report
+uv run --no-sync python -m tools.spec_traceability report --requirement PR-095
+uv run --no-sync pytest -q -p no:cacheprovider --spec-report artifacts/spec-traceability
+uv run --no-sync python -m tools.spec_traceability report
+```
+
+The default output directory is `artifacts/spec-traceability/` (ignored by Git). `run.json` contains actual execution outcomes; `report.json` and `report.md` combine the complete test inventory, requirement text, manual scenarios, known gaps and matching evidence. A filtered report uses the same default filenames; rerun without `--requirement` for the full view, or use `--output` to keep a separate filtered view. `check` and `report` collect live/native-store cases but never execute tests or fixtures. They do not read API credentials or make API requests. Test modules must keep side effects out of import/collection.
+
+To add or change a requirement:
+
+1. Find the canonical decision section, retain all published addresses, and assign the next unused permanent `PR-*` ID. Put one independently verifiable obligation in a leaf. Declare `Normative`, concrete `Verification`, `Method` and `Applies`; inherit the remaining decision fields. Use `Manual rationale` for `manual` or `mixed`.
+2. Inspect actual test assertions. Add a full address to the individual function, or use parameter-specific marks when cases assert different rules:
+
+   ```python
+   @pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-095")
+   def test_context_intersection():
+       ...
+
+   pytest.param(value, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-037"))
+   ```
+
+3. Use `spec_exempt(reason="...")` only for a test without a normative product obligation, such as packaging or tooling. Do not use module/class blanket marks. A test may reference several requirements only when its assertions provide evidence for each; a passing file is not evidence for all requirements in a section.
+4. For manual verification, add a `manual_cases` record in `specs/verification.toml` with stable ID, full `requirements`, `title`, `owner`, `reason`, `steps` and `expected`. `mixed` requires both a test link and a manual procedure. A procedure's existence is not a recorded pass.
+5. Run `check`, the affected tests with `--spec-report`, and `report`. Review whether the assertions cover the changed behavior and its failure cases, not merely whether links resolve. Run the complete check script before handoff. Record semantic acceptance separately in WAL.
+
+Initial gaps are explicit `baseline` allowances plus open `gaps` records. Each names an immutable original requirement/verification fingerprint and a missing dimension (`auto`, `manual`, or known `partial` coverage); the open record adds owner, reason and closure condition. Do not regenerate or silently expand this inventory. New missing links fail checks, and changed requirement criteria invalidate their old allowance. The baseline is compared to the committed HEAD and may only shrink in normal work. Expanding it requires a separate owner decision and an explicitly reviewed change to this baseline guard; it cannot be accomplished by adding an ordinary gap row. Close a gap only after verifying the new evidence; remove its open record and allowance together so it cannot be reopened accidentally.
+
+Manual results use this record shape (replace illustrative values with actual observed evidence):
+
+```toml
+[[manual_results]]
+id = "MR-20261013-001"
+case = "MAN-PR-130"
+result = "PASS" # PASS, FAIL, BLOCKED or NOT_RUN
+timestamp = "2026-10-13T12:00:00Z"
+reviewer = "Project owner"
+head = "<HEAD from the report>"
+fingerprint = "<input fingerprint from the report>"
+evidence = "<recorded observations, command results and relevant application/entry-mode matrix>"
+```
+
+Evidence identity includes HEAD and normalized content of specs, source, tests, tools, configuration, automation, scripts, working acceptance docs and dependency/toolchain manifests. WAL, generated reports, caches and manual result records are excluded to avoid self-invalidation. A changed relevant input or revision makes old evidence `STALE`; a run whose inputs change while it executes is also stale. Partial runs leave other cases `NOT_RUN`. `SKIP`, `XFAIL`, `XPASS`, `ERROR` and `FAIL` are not `PASS`. Summaries count links/procedures/gaps and deliberately do not claim a percentage of proven semantic coverage. Historical MVP acceptance records are retained on their original basis and are not imported as current manual results.
 
 ## Running the desktop application
 

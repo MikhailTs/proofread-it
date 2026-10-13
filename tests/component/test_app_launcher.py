@@ -5,7 +5,13 @@ import subprocess
 import time
 from pathlib import Path
 
+import pytest
 
+
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-059",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-060",
+)
 def test_launcher_starts_automation_without_reading_or_injecting_the_secret() -> None:
     launcher = Path("scripts/start.ps1").read_text(encoding="utf-8")
 
@@ -40,6 +46,9 @@ def _resolve_with_environment(
     )
 
 
+@pytest.mark.spec_exempt(
+    reason='Development launcher discovery convenience; no normative installation contract.',
+)
 def test_launcher_discovers_a_per_user_autohotkey_v2_installation(tmp_path: Path) -> None:
     repository_root = Path(__file__).parents[2]
     executable = tmp_path / "Programs" / "AutoHotkey" / "v2" / "AutoHotkey64.exe"
@@ -54,6 +63,9 @@ def test_launcher_discovers_a_per_user_autohotkey_v2_installation(tmp_path: Path
     assert Path(result.stdout.strip()) == executable
 
 
+@pytest.mark.spec_exempt(
+    reason='Development launcher diagnostics; no normative installation contract.',
+)
 def test_launcher_reports_how_to_supply_a_missing_executable(tmp_path: Path) -> None:
     repository_root = Path(__file__).parents[2]
     environment = os.environ.copy()
@@ -70,6 +82,11 @@ def test_launcher_reports_how_to_supply_a_missing_executable(tmp_path: Path) -> 
     assert "-AutoHotkeyPath" in output
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-059",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-060",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-061",
+)
 def test_launcher_keeps_secret_out_of_automation_and_its_unrelated_child(
     tmp_path: Path,
 ) -> None:

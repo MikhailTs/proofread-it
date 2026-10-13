@@ -4,9 +4,14 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
+
 _SENTINEL_ENV = "PROOFREAD_IT_SENTINEL_API_KEY"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-060",
+)
 def test_live_wrapper_passes_only_the_settings_path(tmp_path: Path) -> None:
     repository_root = Path(__file__).parents[2]
     settings_path = tmp_path / "settings.json"
@@ -54,6 +59,10 @@ exit /b 0
     assert observed_path.read_text(encoding="utf-8").strip() == str(settings_path.resolve())
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-059",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-060",
+)
 def test_live_wrapper_contains_no_credential_transport_or_storage_access() -> None:
     wrapper = Path("scripts/test-live.ps1").read_text(encoding="utf-8")
 

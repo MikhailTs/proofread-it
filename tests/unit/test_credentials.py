@@ -45,6 +45,9 @@ class FailingStore:
         raise AssertionError("delete must not be called")
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-067",
+)
 def test_file_source_reads_fixed_user_profile_path(tmp_path: Path) -> None:
     secret_path = tmp_path / ".secrets" / "openai_token.txt"
     secret_path.parent.mkdir()
@@ -58,6 +61,9 @@ def test_file_source_reads_fixed_user_profile_path(tmp_path: Path) -> None:
     assert api_key == "sentinel-api-key"
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-069",
+)
 @pytest.mark.parametrize("state", ["missing_profile", "missing_file", "empty"])
 def test_unusable_file_source_fails_safely(tmp_path: Path, state: str) -> None:
     environment: dict[str, str] = {}
@@ -74,6 +80,10 @@ def test_unusable_file_source_fails_safely(tmp_path: Path, state: str) -> None:
     assert "sentinel" not in str(raised.value)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-064",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-158",
+)
 def test_windows_source_reads_unicode_generic_credential() -> None:
     native = FakeNativeCredentialApi("  sentinel-api-key  ".encode("utf-16-le"))
     store = WindowsCredentialStore(native)
@@ -90,6 +100,10 @@ def test_windows_source_reads_unicode_generic_credential() -> None:
     assert native.read_targets == ["ProofreadIt/Test"]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-069",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-158",
+)
 @pytest.mark.parametrize("blob", [b"", b"x", b"\x00\xd8"])
 def test_empty_or_malformed_windows_value_is_rejected(blob: bytes) -> None:
     store = WindowsCredentialStore(FakeNativeCredentialApi(blob))
@@ -98,6 +112,10 @@ def test_empty_or_malformed_windows_value_is_rejected(blob: bytes) -> None:
         store.read("ProofreadIt/Test")
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-073",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-158",
+)
 def test_windows_store_writes_unicode_and_deletes_by_target() -> None:
     native = FakeNativeCredentialApi()
     store = WindowsCredentialStore(native)
@@ -115,6 +133,9 @@ def test_windows_store_writes_unicode_and_deletes_by_target() -> None:
     assert native.deleted_targets == ["ProofreadIt/Test"]
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-070",
+)
 def test_windows_source_never_falls_back_to_existing_file(tmp_path: Path) -> None:
     secret_path = tmp_path / ".secrets" / "openai_token.txt"
     secret_path.parent.mkdir()

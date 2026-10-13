@@ -1,10 +1,10 @@
 # План приёмочного тестирования MVP Proofread It
 
-- Статус документа: `ГОТОВ К ИСПОЛНЕНИЮ`
+- Статус документа: `ИСТОРИЧЕСКИЙ ПЛАН ПРИЁМКИ MVP`
 - Объект тестирования: Windows MVP на зафиксированной ревизии репозитория
 - Владелец решения о приёмке: Project owner
 
-Этот документ описывает порядок приёмки, но не фиксирует результаты. Фактические результаты и финальное решение следует заносить в [release-checklist.md](release-checklist.md). Детальные шаги ручной Windows-проверки приведены в [windows-acceptance.md](windows-acceptance.md).
+Этот документ сохраняет сценарии исторической приёмки, результаты которой находятся в [release-checklist.md](release-checklist.md). Указания ниже о файловом ключе и будущей интеграции Windows Credential Manager относятся к той ревизии. Для текущей проверки используйте сценарии `MAN-PR-*` в `specs/verification.toml`, [windows-acceptance.md](windows-acceptance.md) и отчёт `uv run python -m tools.spec_traceability report`. Текущие результаты записывайте отдельно в `manual_results` с ревизией и отпечатком входов; прежний PASS не переносится автоматически.
 
 Нормативная основа: `spec://proofreader/DESKTOP-ASSISTANT#acceptance` и `spec://proofreader/DESKTOP-ASSISTANT#mvp-scope`. План является производным документом и не меняет утверждённые требования.
 
