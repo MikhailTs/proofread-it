@@ -17,7 +17,13 @@ class ScratchLayout:
     event_log: Path
 
 
-def prepare_scratch_layout(tmp_path: Path, repository_root: Path) -> ScratchLayout:
+def prepare_scratch_layout(
+    tmp_path: Path,
+    repository_root: Path,
+    *,
+    process_names: list[str] | None = None,
+    window_title_words: list[str] | None = None,
+) -> ScratchLayout:
     """Copy the entry boundary and write credential-free runtime inputs."""
     root = tmp_path / "scratch-project"
     entry_script = root / "automation" / "windows" / "proofread-it.ahk"
@@ -49,7 +55,10 @@ def prepare_scratch_layout(tmp_path: Path, repository_root: Path) -> ScratchLayo
                 "default_profile": "proofread",
                 "context": {
                     "fields": [],
-                    "exclusions": {"process_names": [], "window_title_words": []},
+                    "exclusions": {
+                        "process_names": process_names or [],
+                        "window_title_words": window_title_words or [],
+                    },
                 },
                 "concurrency": {"lock_path": "../locks/request.lock"},
                 "logging": {"path": "../logs/events.jsonl"},
@@ -147,6 +156,76 @@ def write_editor_controller(path: Path) -> None:
     )
 
 
+def write_scenario_controller(path: Path) -> None:
+    """Create an owned editor that observes one real entry-point scenario."""
+    path.write_text(
+        "\n".join(
+            (
+                "#Requires AutoHotkey v2.0",
+                "#NoTrayIcon",
+                'statusPath := A_Args[1]',
+                'clipboardPath := A_Args[2]',
+                'uiPath := A_Args[3]',
+                'scenario := A_Args[4]',
+                'selectionText := A_Args[5]',
+                'title := "GAP-004 " scenario',
+                'clipboardBackup := ClipboardAll()',
+                'sentinel := "GAP-004 sentinel ✓"',
+                'exitCode := 1',
+                'editor := Gui("+AlwaysOnTop", title)',
+                'selection := editor.AddEdit("w500 h120", selectionText)',
+                "try {",
+                "    A_Clipboard := sentinel",
+                "    editor.Show()",
+                '    WinActivate("ahk_id " editor.Hwnd)',
+                '    if !WinWaitActive("ahk_id " editor.Hwnd, 1)',
+                '        throw Error("Interactive desktop unavailable.")',
+                "    selection.Focus()",
+                '    if (selectionText != "")',
+                '        Send("^a")',
+                '    actionKey := scenario = "copy_final" ? "^!+e" : "^!e"',
+                '    FileAppend("process=" WinGetProcessName("ahk_id " editor.Hwnd) "`ntitle=" title "`n", statusPath, "UTF-8")',
+                "    Sleep(150)",
+                "    SendLevel(1)",
+                "    SendEvent(actionKey)",
+                '    if (scenario = "show_full") {',
+                '        if !WinWait("Proofread It", , 6)',
+                '            throw Error("Result window did not appear.")',
+                '        for control in WinGetControls("Proofread It")',
+                '            FileAppend(ControlGetText(control, "Proofread It") "`n", uiPath, "UTF-8")',
+                '        WinClose("Proofread It")',
+                "    } else if (scenario = \"copy_final\") {",
+                "        deadline := A_TickCount + 6000",
+                "        while (A_Clipboard = sentinel && A_TickCount < deadline)",
+                "            Sleep(25)",
+                "        if (A_Clipboard = sentinel)",
+                '            throw Error("copy_final did not update the clipboard.")',
+                '    } else {',
+                '        if !WinWait("Proofread It", , 6)',
+                '            throw Error("Failure notification did not appear.")',
+                '        for control in WinGetControls("Proofread It")',
+                '            FileAppend(ControlGetText(control, "Proofread It") "`n", uiPath, "UTF-8")',
+                '        WinClose("Proofread It")',
+                "    }",
+                '    if !ClipWait(1.0)',
+                '        throw Error("Clipboard text was unavailable.")',
+                '    FileAppend(A_Clipboard, clipboardPath, "UTF-8")',
+                '    FileAppend("completed", statusPath, "UTF-8")',
+                "    exitCode := 0",
+                "} catch as caughtError {",
+                '    FileAppend("error: " caughtError.Message, statusPath, "UTF-8")',
+                "} finally {",
+                "    A_Clipboard := clipboardBackup",
+                "    editor.Destroy()",
+                "}",
+                "ExitApp(exitCode)",
+            )
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+
 def _write_fake_uv(path: Path) -> None:
     path.write_text(
         "\n".join(
@@ -163,9 +242,16 @@ def _write_fake_uv(path: Path) -> None:
                 "shift",
                 'if /I not "%~1"=="-m" exit /b 65',
                 "shift",
-                'if /I not "%~1"=="proofread_it.source_check" exit /b 66',
+                'if /I "%~1"=="proofread_it.source_check" goto run_source_check',
+                'if /I "%~1"=="proofread_it.invocation_failure" goto run_invocation_failure',
+                "exit /b 66",
+                ":run_source_check",
                 "shift",
                 '"%PROOFREAD_IT_TEST_PYTHON%" "%PROOFREAD_IT_FAKE_RUNNER%" source-check %*',
+                "exit /b %ERRORLEVEL%",
+                ":run_invocation_failure",
+                "shift",
+                '"%PROOFREAD_IT_TEST_PYTHON%" "%PROOFREAD_IT_FAKE_RUNNER%" invocation-failure %*',
                 "exit /b %ERRORLEVEL%",
                 ":cli",
                 "shift",
@@ -181,9 +267,11 @@ def _write_fake_uv(path: Path) -> None:
 def _write_fake_runner(path: Path) -> None:
     path.write_text(
         """import json
+import os
 import sys
 
-from proofread_it import cli, source_check
+from proofread_it import cli, invocation_failure, source_check
+from proofread_it.errors import ProviderError
 from proofread_it.providers.base import ProviderResponse
 
 
@@ -192,11 +280,18 @@ class FakeProvider:
         pass
 
     def send(self, request):
+        if os.environ.get("PROOFREAD_IT_FAKE_PROVIDER_FAILURE") == "1":
+            raise ProviderError("GAP-004 fake provider failure")
         return ProviderResponse(
             response_id="gap-003-fake-response",
             model="gpt-5.6-luna",
             api_status="completed",
-            output_text=json.dumps({"corrections": [], "final_text": "Fixture correction."}),
+            output_text=json.dumps(
+                {
+                    "corrections": ["Fixture explanation."],
+                    "final_text": "Fixture final.\\nSecond line.",
+                }
+            ),
             raw_response={"id": "gap-003-fake-response"},
         )
 
@@ -205,6 +300,8 @@ def main():
     command, *arguments = sys.argv[1:]
     if command == "source-check":
         return source_check.main(arguments)
+    if command == "invocation-failure":
+        return invocation_failure.main(arguments)
     if command == "cli":
         cli.resolve_api_key = lambda credential: "fixture-key"
         cli.OpenAIProvider = FakeProvider
