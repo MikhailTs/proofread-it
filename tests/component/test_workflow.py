@@ -1,6 +1,8 @@
 """Component tests for one provider-neutral application workflow."""
 
 import json
+from asyncio import CancelledError
+from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -43,6 +45,21 @@ class _FakeProvider:
         return self.response
 
 
+@dataclass
+class _SequentialFakeProvider:
+    """Record immutable request snapshots while returning prescribed outcomes."""
+
+    outcomes: list[ProviderResponse | BaseException]
+    requests: list[LogicalRequest] = field(default_factory=list)
+
+    def send(self, request: LogicalRequest) -> ProviderResponse:
+        self.requests.append(deepcopy(request))
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome
+
+
 def _settings(log_path: Path) -> Settings:
     return Settings(
         schema_version=1,
@@ -71,6 +88,108 @@ def _profile() -> Profile:
 
 def _event(log_path: Path) -> dict[str, object]:
     return json.loads(log_path.read_text(encoding="utf-8"))
+
+
+def _response(response_id: str, final_text: str) -> ProviderResponse:
+    return ProviderResponse(
+        response_id=response_id,
+        model="gpt-5.6-luna",
+        api_status="completed",
+        output_text=json.dumps({"corrections": [], "final_text": final_text}),
+        raw_response={"id": response_id},
+    )
+
+
+@pytest.mark.parametrize(
+    ("interruption", "expected_exception"),
+    [
+        pytest.param(
+            ProviderTimeoutError("The provider failed."),
+            ProviderTimeoutError,
+            id="provider-failure",
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-006"),
+        ),
+        pytest.param(
+            _response("resp_malformed", ""),
+            MalformedResponseError,
+            id="response-normalization-failure",
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-006"),
+        ),
+        pytest.param(
+            CancelledError("The request was cancelled."),
+            CancelledError,
+            id="provider-boundary-cancellation",
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-006"),
+        ),
+    ],
+)
+def test_unrelated_failure_or_cancellation_does_not_change_a_later_request(
+    tmp_path: Path,
+    interruption: ProviderResponse | BaseException,
+    expected_exception: type[BaseException],
+) -> None:
+    """An interrupted B invocation must not carry input into repeated A."""
+    log_path = tmp_path / "events.jsonl"
+    settings = _settings(log_path)
+    profile_a = _profile()
+    profile_b = Profile(
+        name="rewrite",
+        task="rewrite_english",
+        instructions="Rewrite the input in a formal tone.",
+        context_fields=("process_name",),
+    )
+    settings_before = deepcopy(settings)
+    profile_a_before = deepcopy(profile_a)
+    profile_b_before = deepcopy(profile_b)
+    provider = _SequentialFakeProvider(
+        outcomes=[
+            _response("resp_a_before", "First result."),
+            interruption,
+            _response("resp_a_after", "Final result."),
+        ]
+    )
+
+    first_result = run_workflow(
+        settings=settings,
+        profile=profile_a,
+        provider=provider,
+        action="show_full",
+        selected_text="First request text.",
+        source_process_name="first-editor.exe",
+        source_window_title="First document",
+    )
+
+    with pytest.raises(expected_exception):
+        run_workflow(
+            settings=settings,
+            profile=profile_b,
+            provider=provider,
+            action="copy_final",
+            selected_text="Second request text must not carry over.",
+            source_process_name="second-editor.exe",
+            source_window_title="Second document",
+        )
+
+    final_result = run_workflow(
+        settings=settings,
+        profile=profile_a,
+        provider=provider,
+        action="show_full",
+        selected_text="First request text.",
+        source_process_name="first-editor.exe",
+        source_window_title="First document",
+    )
+
+    assert first_result.final_text == "First result."
+    assert final_result.final_text == "Final result."
+    assert provider.requests[0] == provider.requests[2]
+    assert provider.requests[1] != provider.requests[2]
+    assert "Second request text must not carry over." not in json.dumps(
+        provider.requests[2], ensure_ascii=False
+    )
+    assert settings == settings_before
+    assert profile_a == profile_a_before
+    assert profile_b == profile_b_before
 
 
 @pytest.mark.spec(

@@ -491,12 +491,6 @@ steps = ["Record HEAD and the input fingerprint from the generated traceability 
 expected = "Review automated and manual coverage for observation, clipboard, hotkeys and concurrency separately."
 
 [[baseline]]
-id = "GAP-001"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-006"
-fingerprint = "5785871abeb4378462fd7c973d9bbe51865919bf2446a5234b046e5e3cbd08d6"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-002"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-009"
 fingerprint = "f6dc964c1ee298bc5d99989d0994a21b5fbf8edca88e27cdb7a5897c84e1f7bf"
@@ -867,12 +861,6 @@ id = "GAP-063"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-159"
 fingerprint = "02487c58b958685d48045f084a6aa459794316b7c79f263bb5e12778decc8238"
 missing = "partial"
-
-[[gaps]]
-id = "GAP-001"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Build an equivalent request before and after an unrelated failure or cancellation and compare its semantic input. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-002"
