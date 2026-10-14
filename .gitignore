@@ -219,6 +219,7 @@ __marimo__/
 
 # Project-local generated and secret-bearing files
 .codex/
+.uv-cache/
 .env.*
 logs/
 artifacts/spec-traceability/
