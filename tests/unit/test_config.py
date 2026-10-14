@@ -318,6 +318,94 @@ def test_default_profile_name_from_settings_selects_profile(tmp_path: Path) -> N
     assert profile.context_fields == ("window_title",)
 
 
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-018",
+)
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("task", ""),
+        ("task", " \t\n"),
+        ("task", None),
+        ("task", True),
+        ("task", 17),
+        ("task", []),
+        ("task", {}),
+        ("instructions", ""),
+        ("instructions", " \t\n"),
+        ("instructions", None),
+        ("instructions", True),
+        ("instructions", 17),
+        ("instructions", []),
+        ("instructions", {}),
+    ],
+)
+def test_profile_task_and_instructions_must_be_nonempty_strings(
+    tmp_path: Path,
+    field: str,
+    value: object,
+) -> None:
+    profile: dict[str, object] = {
+        "task": "proofread_english",
+        "instructions": "Proofread the input.",
+        "context_fields": ["window_title"],
+    }
+    profile[field] = value
+    profiles_path = tmp_path / "profiles.json"
+    profiles_path.write_text(
+        json.dumps({"schema_version": 1, "profiles": {"proofread": profile}}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError) as error:
+        load_profile(profiles_path, "proofread")
+
+    assert str(error.value) == (
+        f"profiles.profiles.proofread.{field} must be a non-empty string"
+    )
+
+
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-018",
+)
+@pytest.mark.parametrize(
+    ("task", "instructions"),
+    [
+        ("proofread_english", "Proofread the input."),
+        (
+            "rewrite_for_clarity",
+            "Preserve the meaning.\n\nUse concise language and keep Markdown unchanged.\n",
+        ),
+    ],
+)
+def test_profile_task_and_instructions_preserve_nonempty_prompt_content(
+    tmp_path: Path,
+    task: str,
+    instructions: str,
+) -> None:
+    profiles_path = tmp_path / "profiles.json"
+    profiles_path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "profiles": {
+                    "proofread": {
+                        "task": task,
+                        "instructions": instructions,
+                        "context_fields": ["window_title"],
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    profile = load_profile(profiles_path, "proofread")
+
+    assert profile.task == task
+    assert profile.instructions == instructions
+
+
 @pytest.mark.parametrize(
     ("profile_change", "error_path"),
     [
@@ -346,7 +434,9 @@ def test_invalid_profile_documents_identify_the_failing_field(
     if "remove" in profile_change:
         profile.pop(str(profile_change["remove"]))
     if "extra" in profile_change:
-        profile.update(profile_change["extra"])  # type: ignore[arg-type]
+        extra = profile_change["extra"]
+        assert isinstance(extra, dict)
+        profile.update(extra)
     if "context_fields" in profile_change:
         profile["context_fields"] = profile_change["context_fields"]
     profiles_path = tmp_path / "profiles.json"

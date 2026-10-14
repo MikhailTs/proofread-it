@@ -509,12 +509,6 @@ fingerprint = "2f22173887c76c67f58cf47f7f9ad3596c985ef84599d7c5fed499b90282383c"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-006"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-018"
-fingerprint = "5ec4566aa24c8b4f1fa906bcf4f35a600202493b4de77832314a6f7450cb5f17"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-007"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-020"
 fingerprint = "e5b1f45ca802da56811b6c5388799cc665383e3bdab17c5abf958ae31f6ec98c"
@@ -873,12 +867,6 @@ id = "GAP-005"
 owner = "Project owner"
 reason = "Existing cases cover missing/extra profile fields, but not a non-object profiles container or every missing-field variant."
 close_when = "Add/review evidence for the missing cases: Accept the keyed object; reject arrays, missing fields and extra profile fields. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-006"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Reject empty or non-string task and instructions. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-007"
