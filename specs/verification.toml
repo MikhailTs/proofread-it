@@ -515,12 +515,6 @@ fingerprint = "e5b1f45ca802da56811b6c5388799cc665383e3bdab17c5abf958ae31f6ec98c"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-008"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-021"
-fingerprint = "ff4d91b447bf1f75f03ff4f676816684c2a94b81df85ce4c0321e484d96d042b"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-009"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-022"
 fingerprint = "137bd0ebd516fab0fc62ba44f2239557fe5f95f72ea68c7f8d90394b65ae4140"
@@ -873,12 +867,6 @@ id = "GAP-007"
 owner = "Project owner"
 reason = "Duplicate and unknown context names are tested; non-array values and all accepted subsets are not explicitly asserted."
 close_when = "Add/review evidence for the missing cases: Reject non-arrays, duplicates and undeclared names; accept all permitted subsets. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-008"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Inspect operational settings and reject proofreading policy fields there. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-009"

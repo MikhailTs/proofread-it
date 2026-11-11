@@ -19,6 +19,9 @@ from proofread_it.config.schemas import (
 )
 
 _CONTEXT_FIELDS = frozenset(("application_name", "process_name", "window_title"))
+_PROOFREADING_POLICY_FIELDS = frozenset(
+    ("instructions", "editing_policy", "output_policy", "tone_guidance", "register_guidance")
+)
 
 
 class ConfigurationError(ValueError):
@@ -32,6 +35,8 @@ def load_settings(path: Path) -> Settings:
     schema_version = payload.get("schema_version")
     if type(schema_version) is not int or schema_version not in (1, 2):
         raise ConfigurationError("settings.schema_version must be 1 or 2")
+
+    _reject_proofreading_policy_fields(payload)
 
     default_profile = payload.get("default_profile")
     if not isinstance(default_profile, str) or not default_profile.strip():
@@ -183,6 +188,13 @@ def _load_credential_settings(value: object) -> CredentialSettings:
     raise ConfigurationError(
         "settings.credential.source must be 'file' or 'windows_credential_manager'"
     )
+
+
+def _reject_proofreading_policy_fields(payload: Mapping[str, object]) -> None:
+    """Reject language-policy controls, which belong in profile instructions."""
+    prohibited = sorted(_PROOFREADING_POLICY_FIELDS.intersection(payload))
+    if prohibited:
+        raise ConfigurationError(f"settings.{prohibited[0]} is not supported")
 
 
 def load_profile(path: Path, name: str) -> Profile:

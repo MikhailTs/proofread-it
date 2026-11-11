@@ -197,6 +197,99 @@ def test_schema_version_two_accepts_explicit_file_source(tmp_path: Path) -> None
 
 
 @pytest.mark.parametrize(
+    ("schema_version", "field", "value"),
+    [
+        pytest.param(
+            1,
+            "instructions",
+            "Use British English.",
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-021"),
+        ),
+        pytest.param(
+            1,
+            "editing_policy",
+            {"preserve_markdown": True},
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-021"),
+        ),
+        pytest.param(
+            2,
+            "output_policy",
+            {"format": "plain_text"},
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-021"),
+        ),
+        pytest.param(
+            2,
+            "tone_guidance",
+            "Keep a formal tone.",
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-021"),
+        ),
+        pytest.param(
+            2,
+            "register_guidance",
+            "Use the academic register.",
+            marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-021"),
+        ),
+    ],
+)
+def test_settings_reject_root_level_proofreading_language_policy(
+    tmp_path: Path,
+    schema_version: int,
+    field: str,
+    value: object,
+) -> None:
+    settings_path = tmp_path / "settings.json"
+    payload = (
+        _legacy_settings_payload("events.jsonl")
+        if schema_version == 1
+        else _settings_payload("events.jsonl")
+    )
+    payload[field] = value
+    settings_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match=rf"settings\.{field} is not supported"):
+        load_settings(settings_path)
+
+
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-021",
+)
+@pytest.mark.parametrize("schema_version", [1, 2])
+def test_operational_settings_load_while_language_policy_remains_in_profile(
+    tmp_path: Path,
+    schema_version: int,
+) -> None:
+    settings_path = tmp_path / "settings.json"
+    profiles_path = tmp_path / "profiles.json"
+    settings_payload = (
+        _legacy_settings_payload("events.jsonl")
+        if schema_version == 1
+        else _settings_payload("events.jsonl")
+    )
+    settings_path.write_text(json.dumps(settings_payload), encoding="utf-8")
+    profiles_path.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "profiles": {
+                    "proofread": {
+                        "task": "proofread_english",
+                        "instructions": "Use British English and preserve the formal register.",
+                        "context_fields": ["window_title"],
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    settings = load_settings(settings_path)
+    profile = load_profile(profiles_path, "proofread")
+
+    assert settings.schema_version == schema_version
+    assert profile.instructions == "Use British English and preserve the formal register."
+
+
+@pytest.mark.parametrize(
     ("field", "value"),
     [
         pytest.param("model", "", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-037")),
