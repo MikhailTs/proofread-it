@@ -1,30 +1,19 @@
-Updated: 2026-11-11T20:32:54Z
+Updated: 2026-11-11T21:02:04Z
 
 - WAL-Schema: 1
-- Checkpoint-ID: dd7c0d47-5b43-40a8-ad91-341a65c2b91b
-- Task-ID: gap-008-implementation-2026-10-15
-- Task: Implement the authorized GAP-008 plan: executable verification that operational settings reject proofreading-specific language rules.
-- Active scope: Completed: PR-021 tests, the minimal root-policy rejection, and removal of only GAP-008 with its paired baseline allowance. Preserve all other gaps, product specifications, manual cases, dependencies, prior GAP-006 work, and the pre-existing plan artifact. Do not commit or push.
-- Authority: Project owner request on 2026-10-15 authorizing implementation of GAP-008 from `docs/auto-gap-test-plan.ru.md`; Project owner semantic acceptance recorded in a direct user message on 2026-11-11. No commit or push authority.
-- Authoritative refs: `docs/auto-gap-test-plan.ru.md` GAP-008 (SHA-256 `DE52FDF03B9FBC65051BC8B74E5423526D3C12D1FD834A13AAEE9D3573E1A4DF`); `spec://proofreader/DESKTOP-ASSISTANT#PR-021`; `spec://proofreader/DESKTOP-ASSISTANT#testability`; `specs/SPEC-PROTOCOL.md#atomic-requirements`; `specs/verification.toml` (SHA-256 `C3044659C33EB080F5CC378546D890C7B443E3EFC2A5371D8ABC260D7C277566`), all revalidated at HEAD `43adf5dcde4f5a7d4c0ec80b635300c7b9207828`. Issue: NONE. Assignment: NONE.
-- Phase: READY.
+- Checkpoint-ID: 96796826-e525-4707-ac79-9ed90235cac4
+- Task-ID: gap-009-implementation-2026-11-11
+- Task and active scope: Implement GAP-009 from the owner's current request and plan; test profile exclusion of operational mechanics, remove only its gap and allowance. Preserve unrelated changes and artifacts. Local commit explicitly requested; no push authority.
+- Authority: Project owner request, semantic acceptance, and local commit request 2026-11-11. Issue: NONE. Assignment: NONE.
+- Authoritative refs: `docs/auto-gap-test-plan.ru.md` GAP-009 (SHA-256 DE52FDF03B9FBC65051BC8B74E5423526D3C12D1FD834A13AAEE9D3573E1A4DF); `spec://proofreader/DESKTOP-ASSISTANT#PR-022`; `spec://proofreader/DESKTOP-ASSISTANT#testability`; `specs/SPEC-PROTOCOL.md#atomic-requirements`; `specs/verification.toml`. Spec SHA-256 6AB179482E4E35F4EDB64A4C4F1C3A05764630FA7F9B7DA1753FC72EE1B1288A.
+- Phase: READY; owner semantically accepted the assertions on 2026-11-11.
 
 ## Constraints and evidence basis
 
-- One state-changing writer. Tests use only temporary files; no provider, credential source, native API, or real service is involved. No universal root-key whitelist or settings-format expansion was introduced.
-- Checkout: `C:\\Users\\tsare\\workspace\\proofread-it`; branch `main`; HEAD `43adf5dcde4f5a7d4c0ec80b635300c7b9207828`. Staged: NONE. Unstaged outside ACTIVE_WAL: `specs/verification.toml`, `src/proofread_it/config/loader.py` (SHA-256 `F3D0418F8FB8613F77D94C448875820B622DB996B21D554DBDA789547615F9C8`), and `tests/unit/test_config.py` (SHA-256 `99F804CD1F1AFCA6C163BA688888C580704D83A1F9608467A8E6B62F2C053901`). Non-ignored untracked outside ACTIVE_WAL: `docs/auto-gap-test-plan.ru.md` (SHA-256 above) and `artifacts/` (focused and full traceability reports created by verification commands). No merge/rebase or unresolved index entries observed.
-- Revalidation at 2026-11-11T20:32Z: current HEAD, working-tree diff, all recorded hashes, and final traceability run (`basis_unchanged: true`, `exitstatus: 0`) match the prior checkpoint; `git diff --check` passes.
-
-## Specs / Code / Tests
-
-- Specs: No normative specification changed. Registry removes exactly GAP-008 and its paired `missing = "auto"` baseline; all other entries remain.
-- Code: `load_settings` rejects the five representative root-level policy fields (`instructions`, `editing_policy`, `output_policy`, `tone_guidance`, `register_guidance`) with a precise field-path error. Schema-v1/v2 tests reject those inputs, accept valid settings, and retain language policy in profile instructions.
-- Verification: `uv run --no-sync pytest -q -p no:cacheprovider tests/unit/test_config.py --spec-report artifacts/spec-traceability-config` -> 62 passed. Final `uv run --no-sync pytest -q -p no:cacheprovider --spec-report artifacts/spec-traceability` -> 233 passed, 14 skipped, 3 deselected; run timestamp `2026-10-15T16:38:39.613946+00:00`, exit status 0. `uv run --no-sync python -m tools.spec_traceability check` -> `Traceability OK: 167 requirements, 250 collected cases`; report generation, Ruff, mypy, and `git diff --check` pass. An earlier unrelated clipboard-test failure did not reproduce in its immediate `-x` repeat or the final run.
-- Verified boundary: PR-021 representative root policy controls are rejected in both supported settings versions; valid operational settings are accepted; prompt policy loads from profile instructions. Project owner semantically accepted assertion adequacy on 2026-11-11.
-- Outstanding boundary: NONE.
-
-## Risks & REVIEW / Next
-
-- Risks: A future policy-field taxonomy or strict unknown-root-key schema remains a separate Project owner decision. Monitor the unrelated Windows clipboard test only if future full runs fail there.
+- One state-changing writer; tests use temporary files and do not access real credentials or services. No normative spec or production code change.
+- Checkout: C:\Users\tsare\workspace\proofread-it, branch main, HEAD d18aaaf2256f4c754b3832898dd4b7f28802e387. Staged: NONE. Unstaged outside WAL: `specs/verification.toml` SHA-256 4671038EA7918461BF332EB58578B125F3BD755CA721FD56303BBDBD1B3950DB; `tests/unit/test_config.py` SHA-256 2D60F91ECCB954B23C66FD4AFBE55B8804018947C67D9E82A8BA9E8152305B90. Non-ignored untracked: pre-existing `docs/auto-gap-test-plan.ru.md` and `artifacts/`; project-defined aggregate fingerprint UNAVAILABLE. No unresolved index entries observed.
+- Verification on this basis: at 2026-11-11T20:57:28Z `uv run --no-sync pytest -q -p no:cacheprovider tests/unit/test_config.py --spec-report artifacts/spec-traceability-config` passed 68 tests. At 2026-11-11T21:02:04Z `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1` passed outside sandbox: traceability 167 requirements/256 cases, pytest 239 passed/14 skipped/3 deselected, report, Ruff, mypy and git diff --check passed. Initial sandbox run failed with WinError 5 in temporary inventory directory; elevated retry passed.
+- Verified boundary: representative capture, credential, concurrency, paths and logging fields independently rejected with exact profile/field paths; valid profile unchanged across separate operational settings. The current loader already enforces exact profile keys. Registry removes exactly GAP-009 and its paired baseline.
+- Outstanding boundary: NONE; skips and deselections are not passes. Other gaps and manual cases remain out of scope.
 - Blockers: NONE. Pending decisions: NONE. Temporary code/spec divergence: NONE.
-- Next action: Await a new authorized request. First command: `git status --short`. Completion criterion: a new authorized task or explicit commit request defines the next scope.
+- Next action: Create the requested local commit. First command: `git diff --cached --check`. Completion criterion: commit contains only the GAP-009 tests, registry and WAL.

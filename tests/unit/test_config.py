@@ -537,3 +537,66 @@ def test_invalid_profile_documents_identify_the_failing_field(
 
     with pytest.raises(ConfigurationError, match=error_path):
         load_profile(profiles_path, "proofread")
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-022")
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        pytest.param("capture", {"method": "clipboard"}, id="capture"),
+        pytest.param("credential", {"source": "file"}, id="credential"),
+        pytest.param("concurrency", {"lock_path": "request.lock"}, id="concurrency"),
+        pytest.param("paths", {"config_dir": "config"}, id="paths"),
+        pytest.param("logging", {"path": "events.jsonl"}, id="logging"),
+    ],
+)
+def test_profile_rejects_operational_mechanics(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    profile = {
+        "task": "proofread_english",
+        "instructions": "Proofread the input.",
+        "context_fields": ["window_title"],
+        field: value,
+    }
+    path = tmp_path / "profiles.json"
+    path.write_text(
+        json.dumps({"schema_version": 1, "profiles": {"proofread": profile}}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ConfigurationError) as error:
+        load_profile(path, "proofread")
+
+    assert str(error.value) == f"profiles.profiles.proofread.{field} is not supported"
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-022")
+def test_operational_settings_do_not_change_valid_profile(tmp_path: Path) -> None:
+    profiles_path = tmp_path / "profiles.json"
+    profiles_path.write_text(
+        json.dumps({"schema_version": 1, "profiles": {"proofread": {
+            "task": "proofread_english",
+            "instructions": "Proofread the input.\n",
+            "context_fields": ["window_title"],
+        }}}),
+        encoding="utf-8",
+    )
+    settings_path = tmp_path / "settings.json"
+    first = _settings_payload("first.jsonl")
+    second = _settings_payload("second.jsonl")
+    second["credential"] = {"source": "file"}
+    second["concurrency"] = {"lock_path": "other.lock"}
+    settings_path.write_text(json.dumps(first), encoding="utf-8")
+    first_settings = load_settings(settings_path)
+    first_profile = load_default_profile(profiles_path, first_settings)
+    settings_path.write_text(json.dumps(second), encoding="utf-8")
+    second_settings = load_settings(settings_path)
+    second_profile = load_default_profile(profiles_path, second_settings)
+
+    assert first_settings != second_settings
+    assert first_profile == second_profile
+    assert first_profile.name == "proofread"
+    assert first_profile.task == "proofread_english"
+    assert first_profile.instructions == "Proofread the input.\n"
+    assert first_profile.context_fields == ("window_title",)
