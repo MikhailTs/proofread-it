@@ -333,6 +333,58 @@ def test_unknown_api_setting_is_rejected(tmp_path: Path) -> None:
 
 
 @pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-044",
+)
+def test_legacy_context_accepts_exact_required_keys(tmp_path: Path) -> None:
+    settings_path = tmp_path / "settings.json"
+    payload = _legacy_settings_payload("events.jsonl")
+    settings_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    settings = load_settings(settings_path)
+
+    assert settings.schema_version == 1
+    assert settings.context.fields == ("application_name", "window_title")
+    assert settings.context.exclusions.process_names == ("KeePass.exe",)
+    assert settings.context.exclusions.window_title_words == ("password",)
+
+
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-044",
+)
+@pytest.mark.parametrize("field", ["fields", "exclusions"])
+def test_legacy_context_rejects_missing_required_key(tmp_path: Path, field: str) -> None:
+    settings_path = tmp_path / "settings.json"
+    payload = _legacy_settings_payload("events.jsonl")
+    context = payload["context"]
+    assert isinstance(context, dict)
+    del context[field]
+    settings_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(settings_path)
+
+    assert str(error.value) == f"settings.context.{field} is required"
+
+
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-044",
+)
+@pytest.mark.parametrize("field", ["clipboard_policy", "extra"])
+def test_legacy_context_rejects_unknown_key(tmp_path: Path, field: str) -> None:
+    settings_path = tmp_path / "settings.json"
+    payload = _legacy_settings_payload("events.jsonl")
+    context = payload["context"]
+    assert isinstance(context, dict)
+    context[field] = "unexpected"
+    settings_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(settings_path)
+
+    assert str(error.value) == f"settings.context.{field} is not supported"
+
+
+@pytest.mark.spec(
     "spec://proofreader/DESKTOP-ASSISTANT#PR-045",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-049",
 )

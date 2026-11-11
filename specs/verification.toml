@@ -575,12 +575,6 @@ fingerprint = "1b1bc9d1540cb733b2304b7bb304be815adaa1517a5702055a17b297c3c19850"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-020"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-044"
-fingerprint = "368d33072812c56d1e7d615a69c49eae41919504f86f366affae8661080036e3"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-021"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-045"
 fingerprint = "9131e858e74e53d589b033082104bd0658f23f93241877e4b06ef246b4086833"
@@ -921,12 +915,6 @@ id = "GAP-019"
 owner = "Project owner"
 reason = "One configured fixed limit is asserted; different input lengths are not compared in consecutive calls."
 close_when = "Add/review evidence for the missing cases: Inspect consecutive provider calls using different text lengths: both use the configured fixed max_output_tokens. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-020"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Accept exactly fields and exclusions in version-1 context; reject other keys. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-021"
