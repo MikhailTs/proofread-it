@@ -1,11 +1,18 @@
 """Unit tests for interactive Windows credential management."""
 
+import ctypes
 import json
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
 from proofread_it.credential_cli import main
+from proofread_it.providers.credentials import (
+    Win32CredentialApi,
+    WindowsCredentialStore,
+    _CredentialW,
+)
 
 
 class FakeCredentialStore:
@@ -76,6 +83,52 @@ def test_set_prompts_for_and_writes_the_key_without_printing_it(
     assert exit_code == 0
     assert store.writes == [("ProofreadIt/Test", sentinel)]
     assert sentinel not in captured.out + captured.err
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-066")
+def test_set_uses_local_machine_persistence_in_native_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings_path = tmp_path / "settings.json"
+    _write_settings(settings_path)
+    library = MagicMock()
+    writes: list[tuple[int, int, str, str, bytes, int, int]] = []
+
+    def capture_write(pointer: object, flags: int) -> int:
+        credential = ctypes.cast(pointer, ctypes.POINTER(_CredentialW)).contents
+        writes.append(
+            (
+                credential.Flags,
+                credential.Type,
+                credential.TargetName,
+                credential.UserName,
+                ctypes.string_at(credential.CredentialBlob, credential.CredentialBlobSize),
+                credential.Persist,
+                flags,
+            )
+        )
+        return 1
+
+    library.CredWriteW.side_effect = capture_write
+    loader = MagicMock(return_value=library)
+    monkeypatch.setattr(ctypes, "WinDLL", loader, raising=False)
+    store = WindowsCredentialStore(Win32CredentialApi())
+
+    result = main(
+        ["--settings", str(settings_path), "set"],
+        store=store,
+        prompt=lambda _message: "  key-юникод  ",
+    )
+
+    assert result == 0
+    loader.assert_called_once_with("Advapi32.dll", use_last_error=True)
+    assert library.CredWriteW.call_count == 1
+    assert writes == [
+        (0, 1, "ProofreadIt/Test", "OPENAI_API_KEY", "key-юникод".encode("utf-16-le"), 2, 0)
+    ]
+    library.CredReadW.assert_not_called()
+    library.CredDeleteW.assert_not_called()
+    library.CredFree.assert_not_called()
 
 
 @pytest.mark.spec(
