@@ -659,12 +659,6 @@ fingerprint = "4e45e65e538e0e2b802c0393dfe7ebada8002218d91d99068763ea26817eb3b1"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-037"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-100"
-fingerprint = "49cc27839df4604051545bafbaed6444d0f51d37ece12539755dde7d4c0b5a9f"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-038"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-102"
 fingerprint = "f4becfade0cce21274fa11a6750a40f50c04ef62eceed5a697bcd29bb63d1b0e"
@@ -987,12 +981,6 @@ id = "GAP-036"
 owner = "Project owner"
 reason = "An unknown input field is tested only in the request-builder cases; all three allowed-member variants are not individually validated."
 close_when = "Add/review evidence for the missing cases: Accept the three listed context members and reject every undeclared field. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-037"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Call the builder with injected text, profile, normalized context and settings without local-data reads. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-038"
