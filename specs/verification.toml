@@ -605,12 +605,6 @@ fingerprint = "20c88835c8ed35e6e8114fa2db52b1bc585e6e0c4689f3374e1d36f157c17165"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-026"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-065"
-fingerprint = "6a4c7cafa2bacea28fb8c84b49e28bb6aa2836a393f844f38818530a2655aa0b"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-028"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-069"
 fingerprint = "33342b263de5aea9544bd1178818e0ef0046b31270ee9fd2dfe8d90cbf8034a6"
@@ -939,12 +933,6 @@ id = "GAP-025"
 owner = "Project owner"
 reason = "The opt-in native round trip checks production access, while unit assertions use a fake adapter; exact native type/call arguments are not directly asserted."
 close_when = "Add/review evidence for the missing cases: Read a unique temporary generic credential through the native Python adapter for the selected target. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-026"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Inject success, decoding failure and native-read failure outcomes; observe CredFree for every allocated buffer. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-028"
