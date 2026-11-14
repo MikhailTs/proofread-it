@@ -100,6 +100,54 @@ def _response(response_id: str, final_text: str) -> ProviderResponse:
     )
 
 
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-115")
+def test_correctness_and_stable_prefixes_without_provider_cache(tmp_path: Path) -> None:
+    settings = _settings(tmp_path / "events.jsonl")
+    profile = _profile()
+    settings_before = deepcopy(settings)
+    profile_before = deepcopy(profile)
+    providers = [
+        _FakeProvider(response=_response("response_one", "First result.")),
+        _FakeProvider(response=_response("response_two", "Second result.")),
+        _FakeProvider(response=_response("response_three", "Third result.")),
+    ]
+    texts = ("Same input.", "Same input.", "Different input.")
+
+    results = [
+        run_workflow(
+            settings=settings,
+            profile=profile,
+            provider=provider,
+            action="show_full",
+            selected_text=text,
+            source_process_name="editor.exe",
+            source_window_title="Draft",
+        )
+        for provider, text in zip(providers, texts, strict=True)
+    ]
+
+    assert [(result.corrections, result.final_text) for result in results] == [
+        ((), "First result."),
+        ((), "Second result."),
+        ((), "Third result."),
+    ]
+    assert [len(provider.requests) for provider in providers] == [1, 1, 1]
+    first, second, third = (provider.requests[0] for provider in providers)
+    assert first == second
+    assert [part["kind"] for part in first["parts"]] == [
+        "instructions", "output_contract", "input"
+    ]
+    assert first["parts"][:2] == second["parts"][:2] == third["parts"][:2]
+    first_input, third_input = first["parts"][2], third["parts"][2]
+    assert first_input["kind"] == third_input["kind"] == "input"
+    first_dynamic = json.loads(first_input["text"])
+    third_dynamic = json.loads(third_input["text"])
+    assert first_dynamic["selected_text"] == texts[0]
+    assert third_dynamic == {**first_dynamic, "selected_text": texts[2]}
+    assert settings == settings_before
+    assert profile == profile_before
+
+
 @pytest.mark.parametrize(
     ("interruption", "expected_exception"),
     [

@@ -677,12 +677,6 @@ fingerprint = "ac2501af90c6f1fcc9592ec6c6593dce41f02df92fd2064bb5c23c401754486a"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-042"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-115"
-fingerprint = "0ee8ca75c9e59773743701053d26f1f328c8a70f18d235a499fa503ef78909a0"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-043"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-116"
 fingerprint = "0e16e23045114d6e88d9ea18306238a6d615d3463d6ff034630e517496811796"
@@ -993,12 +987,6 @@ id = "GAP-041"
 owner = "Project owner"
 reason = "Round-trip serialization is asserted; an explicit no-implicit-read/no-interpolation guard is not established by these cases alone."
 close_when = "Add/review evidence for the missing cases: Round-trip adversarial dynamic strings; inspect builder for a JSON serializer and absence of prompt interpolation. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-042"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Run equivalent fake-provider requests without caching and inspect stable instruction prefixes. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-043"
