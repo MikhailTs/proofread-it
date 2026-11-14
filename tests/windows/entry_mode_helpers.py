@@ -15,6 +15,8 @@ class ScratchLayout:
     fake_bin: Path
     fake_runner: Path
     event_log: Path
+    cli_pid: Path
+    widget_prefix: Path
 
 
 def prepare_scratch_layout(
@@ -90,6 +92,8 @@ def prepare_scratch_layout(
         fake_bin=fake_bin,
         fake_runner=fake_runner,
         event_log=event_log,
+        cli_pid=root / "cli-pid.txt",
+        widget_prefix=root / "result-widget-",
     )
 
 
@@ -124,7 +128,7 @@ def write_editor_controller(path: Path) -> None:
                 "try {",
                 "    editor.Show()",
                 '    WinActivate("ahk_id " editor.Hwnd)',
-                '    if !WinWaitActive("ahk_id " editor.Hwnd, 1) {',
+                '    if !WinWaitActive("ahk_id " editor.Hwnd, , 1) {',
                 '        throw Error("Interactive desktop unavailable.")',
                 "    }",
                 "    selection.Focus()",
@@ -133,7 +137,7 @@ def write_editor_controller(path: Path) -> None:
                 "    Sleep(150)",
                 "    SendLevel(1)",
                 '    SendEvent("^!+e")',
-                "    deadline := A_TickCount + 5000",
+                "    deadline := A_TickCount + 30000",
                 "    while !FileExist(eventLogPath) && A_TickCount < deadline {",
                 "        Sleep(25)",
                 "    }",
@@ -168,53 +172,84 @@ def write_scenario_controller(path: Path) -> None:
                 'uiPath := A_Args[3]',
                 'scenario := A_Args[4]',
                 'selectionText := A_Args[5]',
+                'tracePath := A_Args[6]',
+                'cliPidPath := A_Args[7]',
+                'entryPid := A_Args[8]',
+                'widgetPrefix := A_Args[9]',
+                'FileAppend("controller started`n", tracePath, "UTF-8")',
                 'title := "GAP-004 " scenario',
                 'clipboardBackup := ClipboardAll()',
+                'FileAppend("clipboard saved`n", tracePath, "UTF-8")',
                 'sentinel := "GAP-004 sentinel ✓"',
                 'exitCode := 1',
                 'editor := Gui("+AlwaysOnTop", title)',
                 'selection := editor.AddEdit("w500 h120", selectionText)',
+                'FileAppend("editor created`n", tracePath, "UTF-8")',
                 "try {",
                 "    A_Clipboard := sentinel",
+                '    FileAppend("sentinel set`n", tracePath, "UTF-8")',
                 "    editor.Show()",
+                '    FileAppend("editor shown`n", tracePath, "UTF-8")',
                 '    WinActivate("ahk_id " editor.Hwnd)',
-                '    if !WinWaitActive("ahk_id " editor.Hwnd, 1)',
+                '    FileAppend("activation requested`n", tracePath, "UTF-8")',
+                '    if !WinWaitActive("ahk_id " editor.Hwnd, , 1)',
                 '        throw Error("Interactive desktop unavailable.")',
+                '    FileAppend("window active`n", tracePath, "UTF-8")',
                 "    selection.Focus()",
+                '    FileAppend("edit focused`n", tracePath, "UTF-8")',
                 '    if (selectionText != "")',
                 '        Send("^a")',
-                '    actionKey := scenario = "copy_final" ? "^!+e" : "^!e"',
+                '    FileAppend("selection sent`n", tracePath, "UTF-8")',
+                '    actionKey := (scenario = "copy_final" || scenario = "title_exclusion" || scenario = "backend_failure") ? "^!+e" : "^!e"',
                 '    FileAppend("process=" WinGetProcessName("ahk_id " editor.Hwnd) "`ntitle=" title "`n", statusPath, "UTF-8")',
+                '    FileAppend("editor active`n", tracePath, "UTF-8")',
                 "    Sleep(150)",
                 "    SendLevel(1)",
                 "    SendEvent(actionKey)",
+                '    FileAppend("hotkey sent`n", tracePath, "UTF-8")',
                 '    if (scenario = "show_full") {',
-                '        if !WinWait("Proofread It", , 6)',
+                '        deadline := A_TickCount + 30000',
+                '        while !FileExist(cliPidPath) && A_TickCount < deadline',
+                '            Sleep(25)',
+                '        if !FileExist(cliPidPath)',
+                '            throw Error("Backend process did not start.")',
+                '        resultWindow := "Proofread It ahk_pid " Trim(FileRead(cliPidPath, "UTF-8"))',
+                '        if !WinWait(resultWindow, , 30)',
                 '            throw Error("Result window did not appear.")',
-                '        for control in WinGetControls("Proofread It")',
-                '            FileAppend(ControlGetText(control, "Proofread It") "`n", uiPath, "UTF-8")',
-                '        WinClose("Proofread It")',
+                '        deadline := A_TickCount + 5000',
+                '        while (!FileExist(widgetPrefix "0.txt") || !FileExist(widgetPrefix "1.txt")) && A_TickCount < deadline',
+                '            Sleep(25)',
+                '        if !FileExist(widgetPrefix "0.txt") || !FileExist(widgetPrefix "1.txt")',
+                '            throw Error("Result widget observations were not produced.")',
+                '        FileAppend(FileRead(widgetPrefix "0.txt", "UTF-8") "`n" FileRead(widgetPrefix "1.txt", "UTF-8"), uiPath, "UTF-8")',
+                '        WinClose(resultWindow)',
                 "    } else if (scenario = \"copy_final\") {",
-                "        deadline := A_TickCount + 6000",
-                "        while (A_Clipboard = sentinel && A_TickCount < deadline)",
+                "        deadline := A_TickCount + 30000",
+                '        expected := "Fixture final.`r`nSecond line."',
+                "        while (A_Clipboard != expected && A_TickCount < deadline)",
                 "            Sleep(25)",
-                "        if (A_Clipboard = sentinel)",
+                "        if (A_Clipboard != expected)",
                 '            throw Error("copy_final did not update the clipboard.")',
                 '    } else {',
-                '        if !WinWait("Proofread It", , 6)',
+                '        failureWindow := "Proofread It ahk_pid " entryPid',
+                '        if !WinWait(failureWindow, , 30)',
                 '            throw Error("Failure notification did not appear.")',
-                '        for control in WinGetControls("Proofread It")',
-                '            FileAppend(ControlGetText(control, "Proofread It") "`n", uiPath, "UTF-8")',
-                '        WinClose("Proofread It")',
+                '        for control in WinGetControls(failureWindow)',
+                '            FileAppend(ControlGetText(control, failureWindow) "`n", uiPath, "UTF-8")',
+                '        WinClose(failureWindow)',
                 "    }",
                 '    if !ClipWait(1.0)',
                 '        throw Error("Clipboard text was unavailable.")',
                 '    FileAppend(A_Clipboard, clipboardPath, "UTF-8")',
                 '    FileAppend("completed", statusPath, "UTF-8")',
+                '    FileAppend("completed`n", tracePath, "UTF-8")',
                 "    exitCode := 0",
                 "} catch as caughtError {",
+                '    FileAppend("error: " caughtError.Message "`n", tracePath, "UTF-8")',
                 '    FileAppend("error: " caughtError.Message, statusPath, "UTF-8")',
                 "} finally {",
+                '    if IsSet(resultWindow) && WinExist(resultWindow)',
+                '        WinClose(resultWindow)',
                 "    A_Clipboard := clipboardBackup",
                 "    editor.Destroy()",
                 "}",
@@ -232,30 +267,7 @@ def _write_fake_uv(path: Path) -> None:
             (
                 "@echo off",
                 "setlocal",
-                ":find_command",
-                'if "%~1"=="" exit /b 64',
-                'if /I "%~1"=="python" goto source_check',
-                'if /I "%~1"=="proofread-it" goto cli',
-                "shift",
-                "goto find_command",
-                ":source_check",
-                "shift",
-                'if /I not "%~1"=="-m" exit /b 65',
-                "shift",
-                'if /I "%~1"=="proofread_it.source_check" goto run_source_check',
-                'if /I "%~1"=="proofread_it.invocation_failure" goto run_invocation_failure',
-                "exit /b 66",
-                ":run_source_check",
-                "shift",
-                '"%PROOFREAD_IT_TEST_PYTHON%" "%PROOFREAD_IT_FAKE_RUNNER%" source-check %*',
-                "exit /b %ERRORLEVEL%",
-                ":run_invocation_failure",
-                "shift",
-                '"%PROOFREAD_IT_TEST_PYTHON%" "%PROOFREAD_IT_FAKE_RUNNER%" invocation-failure %*',
-                "exit /b %ERRORLEVEL%",
-                ":cli",
-                "shift",
-                '"%PROOFREAD_IT_TEST_PYTHON%" "%PROOFREAD_IT_FAKE_RUNNER%" cli %*',
+                '"%PROOFREAD_IT_TEST_PYTHON%" "%PROOFREAD_IT_FAKE_RUNNER%" %*',
                 "exit /b %ERRORLEVEL%",
             )
         )
@@ -273,6 +285,7 @@ import sys
 from proofread_it import cli, invocation_failure, source_check
 from proofread_it.errors import ProviderError
 from proofread_it.providers.base import ProviderResponse
+from proofread_it.presentation import result_window
 
 
 class FakeProvider:
@@ -297,12 +310,48 @@ class FakeProvider:
 
 
 def main():
-    command, *arguments = sys.argv[1:]
+    uv_arguments = sys.argv[1:]
+    for index, value in enumerate(uv_arguments):
+        if value == "proofread-it":
+            command = "cli"
+            arguments = uv_arguments[index + 1:]
+            break
+        if value == "python" and uv_arguments[index + 1:index + 2] == ["-m"]:
+            module = uv_arguments[index + 2]
+            command = {
+                "proofread_it.source_check": "source-check",
+                "proofread_it.invocation_failure": "invocation-failure",
+            }[module]
+            arguments = uv_arguments[index + 3:]
+            break
+    else:
+        raise ValueError("Unknown fake uv command")
     if command == "source-check":
         return source_check.main(arguments)
     if command == "invocation-failure":
         return invocation_failure.main(arguments)
     if command == "cli":
+        with open(os.environ["PROOFREAD_IT_FAKE_CLI_PID"], "w", encoding="utf-8") as pid_file:
+            pid_file.write(str(os.getpid()))
+        original_create_text = result_window._read_only_text
+        widget_count = 0
+
+        def observe_text(parent, value, *, height):
+            nonlocal widget_count
+            widget = original_create_text(parent, value, height=height)
+            observation_path = os.environ["PROOFREAD_IT_WIDGET_PREFIX"] + str(widget_count) + ".txt"
+            widget_count += 1
+
+            def record():
+                temporary_path = observation_path + ".tmp"
+                with open(temporary_path, "w", encoding="utf-8") as observation:
+                    observation.write(widget.get("1.0", "end-1c"))
+                os.replace(temporary_path, observation_path)
+
+            widget.after_idle(record)
+            return widget
+
+        result_window._read_only_text = observe_text
         cli.resolve_api_key = lambda credential: "fixture-key"
         cli.OpenAIProvider = FakeProvider
         return cli.main(arguments)

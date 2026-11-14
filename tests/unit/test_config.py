@@ -49,6 +49,24 @@ def _legacy_settings_payload(log_path: str) -> dict[str, object]:
     return payload
 
 
+@pytest.mark.parametrize("schema_version", [1, 2])
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-129")
+def test_settings_load_without_hotkey_routing(tmp_path: Path, schema_version: int) -> None:
+    payload = (
+        _legacy_settings_payload("events.jsonl")
+        if schema_version == 1
+        else _settings_payload("events.jsonl")
+    )
+    assert not {"hotkeys", "bindings", "routing", "actions"} & payload.keys()
+    settings_path = tmp_path / "settings.json"
+    settings_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    settings = load_settings(settings_path)
+
+    assert settings.schema_version == schema_version
+    assert settings.default_profile == "proofread"
+
+
 @pytest.mark.spec(
     "spec://proofreader/DESKTOP-ASSISTANT#PR-147",
 )

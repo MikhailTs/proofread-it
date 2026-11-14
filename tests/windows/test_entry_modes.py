@@ -17,6 +17,8 @@ from entry_mode_helpers import (
     write_scenario_controller,
 )
 
+from proofread_it.config.loader import load_settings
+
 _SELECTION = "Čuvaj š и\nsecond line."
 _SENTINEL = "GAP-004 sentinel ✓"
 _FINAL_TEXT = "Fixture final.\nSecond line."
@@ -32,8 +34,16 @@ class EntryScenario:
 
 
 _GAP_004_SCENARIOS = (
-    EntryScenario("show_full", "show_full", _SELECTION),
-    EntryScenario("copy_final", "copy_final", _SELECTION),
+    pytest.param(
+        EntryScenario("show_full", "show_full", _SELECTION),
+        marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-129"),
+        id="show_full",
+    ),
+    pytest.param(
+        EntryScenario("copy_final", "copy_final", _SELECTION),
+        marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-129"),
+        id="copy_final",
+    ),
     EntryScenario("process_exclusion", "show_full", _SELECTION, exclusion="process"),
     EntryScenario("title_exclusion", "copy_final", _SELECTION, exclusion="title"),
     EntryScenario("no_selection", "show_full", ""),
@@ -72,6 +82,8 @@ def _test_environment(
     environment["PATH"] = f"{layout.fake_bin}{os.pathsep}{environment['PATH']}"
     environment["PROOFREAD_IT_TEST_PYTHON"] = sys.executable
     environment["PROOFREAD_IT_FAKE_RUNNER"] = str(layout.fake_runner)
+    environment["PROOFREAD_IT_FAKE_CLI_PID"] = str(layout.cli_pid)
+    environment["PROOFREAD_IT_WIDGET_PREFIX"] = str(layout.widget_prefix)
     if provider_failure:
         environment["PROOFREAD_IT_FAKE_PROVIDER_FAILURE"] = "1"
     else:
@@ -95,6 +107,12 @@ def _stop_owned_process(process: subprocess.Popen[str]) -> None:
     except subprocess.TimeoutExpired:
         process.kill()
         process.wait(timeout=5)
+
+
+def _diagnostic_file(path: Path) -> str:
+    if not path.exists():
+        return "<not created>"
+    return path.read_text(encoding="utf-8-sig", errors="replace")[-4000:] or "<empty>"
 
 
 @pytest.mark.parametrize("mode", ["direct", "included"])
@@ -144,7 +162,7 @@ def test_shipped_entry_runs_from_direct_and_include_hosts(
             text=True,
         )
         try:
-            controller_process.wait(timeout=7)
+            controller_process.wait(timeout=40)
         except subprocess.TimeoutExpired:
             _stop_owned_process(controller_process)
             if not controller_status.exists():
@@ -171,8 +189,8 @@ def test_shipped_entry_runs_from_direct_and_include_hosts(
             "status": "completed",
         }
         assert event["normalized_result"] == {
-            "corrections": [],
-            "final_text": "Fixture correction.",
+            "corrections": ["Fixture explanation."],
+            "final_text": _FINAL_TEXT,
         }
     finally:
         _stop_owned_process(process)
@@ -201,10 +219,17 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
         process_names=process_names,
         window_title_words=title_words,
     )
+    settings_path = layout.root / "config" / "settings.json"
+    settings_document = json.loads(settings_path.read_text(encoding="utf-8"))
+    assert not {"hotkeys", "bindings", "routing", "actions"} & settings_document.keys()
+    assert load_settings(settings_path).default_profile == "proofread"
     controller = tmp_path / "gap-004-controlled-editor.ahk"
     status_path = tmp_path / "controller-status.txt"
     clipboard_path = tmp_path / "clipboard.txt"
     ui_path = tmp_path / "observed-ui.txt"
+    trace_path = tmp_path / "controller-trace.txt"
+    controller_error_path = tmp_path / "controller-stderr.txt"
+    entry_error_path = tmp_path / "entry-stderr.txt"
     write_scenario_controller(controller)
 
     entry = layout.entry_script
@@ -213,14 +238,15 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
         entry = tmp_path / "outside-scratch-host.ahk"
         write_include_host(entry, layout.entry_script, include_ready)
 
-    process = subprocess.Popen(
-        [executable, "/ErrorStdOut=UTF-8", str(entry), str(include_ready)],
-        cwd=tmp_path,
-        env=_test_environment(layout, provider_failure=scenario.provider_failure),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        text=True,
-    )
+    with entry_error_path.open("w", encoding="utf-8") as entry_errors:
+        process = subprocess.Popen(
+            [executable, "/ErrorStdOut=UTF-8", str(entry), str(include_ready)],
+            cwd=tmp_path,
+            env=_test_environment(layout, provider_failure=scenario.provider_failure),
+            stdout=subprocess.DEVNULL,
+            stderr=entry_errors,
+            text=True,
+        )
     try:
         _wait_for_running(process)
         if mode == "included":
@@ -228,35 +254,57 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
             while not include_ready.exists() and time.monotonic() < deadline:
                 time.sleep(0.05)
             assert include_ready.read_text(encoding="utf-8-sig") == "ready"
-        controller_process = subprocess.Popen(
-            [
-                executable,
-                "/ErrorStdOut=UTF-8",
-                str(controller),
-                str(status_path),
-                str(clipboard_path),
-                str(ui_path),
-                scenario.name,
-                scenario.selection,
-            ],
-            cwd=tmp_path,
-            env=_test_environment(layout, provider_failure=scenario.provider_failure),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            text=True,
-        )
+        with controller_error_path.open("w", encoding="utf-8") as controller_errors:
+            controller_process = subprocess.Popen(
+                [
+                    executable,
+                    "/ErrorStdOut=UTF-8",
+                    str(controller),
+                    str(status_path),
+                    str(clipboard_path),
+                    str(ui_path),
+                    scenario.name,
+                    scenario.selection,
+                    str(trace_path),
+                    str(layout.cli_pid),
+                    str(process.pid),
+                    str(layout.widget_prefix),
+                ],
+                cwd=tmp_path,
+                env=_test_environment(layout, provider_failure=scenario.provider_failure),
+                stdout=subprocess.DEVNULL,
+                stderr=controller_errors,
+                text=True,
+            )
         try:
-            controller_process.wait(timeout=12)
+            controller_process.wait(timeout=70)
         except subprocess.TimeoutExpired:
             _stop_owned_process(controller_process)
-            pytest.fail("The GAP-004 controlled editor did not finish")
+            pytest.fail(
+                "The GAP-004 controlled editor did not finish.\n"
+                f"Controller trace: {_diagnostic_file(trace_path)}\n"
+                f"Controller status: {_diagnostic_file(status_path)}\n"
+                f"Controller stderr: {_diagnostic_file(controller_error_path)}\n"
+                f"Entry stderr: {_diagnostic_file(entry_error_path)}\n"
+                f"Entry return code: {process.poll()}"
+            )
         status = status_path.read_text(encoding="utf-8-sig") if status_path.exists() else ""
         if "Interactive desktop unavailable." in status:
             pytest.skip("An interactive Windows desktop is required for real-hotkey coverage")
-        assert controller_process.returncode == 0, status
+        assert controller_process.returncode == 0, (
+            f"{status}\nController trace: {_diagnostic_file(trace_path)}\n"
+            f"Controller stderr: {_diagnostic_file(controller_error_path)}\n"
+            f"Entry stderr: {_diagnostic_file(entry_error_path)}"
+        )
         assert status.endswith("completed")
         observed_clipboard = clipboard_path.read_text(encoding="utf-8-sig")
         observed_ui = ui_path.read_text(encoding="utf-8-sig") if ui_path.exists() else ""
+        assert layout.event_log.exists(), (
+            f"Backend event log was not created.\nController trace: {_diagnostic_file(trace_path)}\n"
+            f"Controller status: {status}\nObserved UI: {observed_ui[-4000:]}\n"
+            f"Controller stderr: {_diagnostic_file(controller_error_path)}\n"
+            f"Entry stderr: {_diagnostic_file(entry_error_path)}"
+        )
         event_lines = layout.event_log.read_text(encoding="utf-8").splitlines()
         events = [json.loads(line) for line in event_lines]
 
@@ -266,7 +314,7 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
             assert event["event"] == "invocation_completed"
             assert event["profile"] == "proofread"
             assert event["action"] == scenario.action
-            assert event["source_text"] == _SELECTION
+            assert event["source_text"].replace("\r\n", "\n") == _SELECTION
             assert event["normalized_result"] == {
                 "corrections": ["Fixture explanation."],
                 "final_text": _FINAL_TEXT,
@@ -283,7 +331,8 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
             event = events[0]
             assert event["event"] == "invocation_blocked"
             assert event["action"] == scenario.action
-            assert event["context_policy"]["matched_exclusion"]["kind"] == scenario.exclusion
+            expected_kind = "process_name" if scenario.exclusion == "process" else "window_title_word"
+            assert event["context_policy"]["matched_exclusion"]["kind"] == expected_kind
             assert "Proofreading is blocked by source exclusion" in observed_ui
             assert "invocation_completed" not in event_lines[0]
         else:

@@ -731,12 +731,6 @@ fingerprint = "d7b3f5baa95a3c4198fe747b2927a182ca6c06b2dc44f730c239747cb04db00e"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-052"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-129"
-fingerprint = "dffb2dfd6e50612cca6c0ad1f27864e8f0a0b7382067c4990a795d84bf13ab77"
-missing = "auto"
-
-[[baseline]]
 id = "GAP-053"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-130"
 fingerprint = "da745621206bbcfbbb42675ba118ae86374eff0c24dc7fe234f648fbf394c47a"
@@ -1041,12 +1035,6 @@ id = "GAP-051"
 owner = "Project owner"
 reason = "CLI/wrapper/source checks and static bindings are covered; actual explicit-profile routing through both AHK entry modes is manual."
 close_when = "Add/review evidence for the missing cases: Exercise AHK, wrapper, backend and source-check entry points with omitted and explicit profiles. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-052"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Load valid operational settings without hotkey routing fields and use the AHK declarations. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-053"
