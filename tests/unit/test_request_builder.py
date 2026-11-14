@@ -16,6 +16,7 @@ from proofread_it.config.schemas import (
     ApiSettings,
     ConcurrencySettings,
     ContextSettings,
+    CredentialSettings,
     LoggingSettings,
     Profile,
     Settings,
@@ -115,6 +116,7 @@ def test_builder_uses_only_injected_inputs(
     "spec://proofreader/DESKTOP-ASSISTANT#PR-094",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-095",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-101",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-102",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-103",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-105",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-106",
@@ -160,6 +162,78 @@ def test_builds_exact_ordered_request_and_preserves_dynamic_input() -> None:
         },
         "selected_text": selected_text,
     }
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-102")
+@pytest.mark.parametrize(
+    ("profile_fields", "settings_fields", "expected_context"),
+    [
+        (("application_name",), ("process_name",), {}),
+        (
+            ("application_name", "window_title"),
+            ("process_name", "window_title"),
+            {"window_title": "Context window"},
+        ),
+        (
+            ("application_name", "process_name", "window_title"),
+            ("application_name", "process_name", "window_title"),
+            {
+                "application_name": "Context application",
+                "process_name": "Context process",
+                "window_title": "Context window",
+            },
+        ),
+    ],
+    ids=("empty-intersection", "partial-intersection", "full-intersection"),
+)
+def test_dynamic_input_contains_only_text_and_permitted_context(
+    profile_fields: tuple[str, ...],
+    settings_fields: tuple[str, ...],
+    expected_context: dict[str, str],
+) -> None:
+    profile = Profile(  # type: ignore[arg-type]
+        name="Profile name sentinel",
+        task="Profile task sentinel",
+        instructions="Profile instructions sentinel",
+        context_fields=profile_fields,
+    )
+    settings = Settings(  # type: ignore[arg-type]
+        schema_version=2,
+        api=ApiSettings(
+            model="Model sentinel",
+            api_key_env="Credential environment sentinel",
+            timeout_seconds=31,
+            max_output_tokens=1234,
+            retry_count=4,
+        ),
+        default_profile="Default profile sentinel",
+        context=ContextSettings(fields=settings_fields),
+        concurrency=ConcurrencySettings(lock_path=Path("lock sentinel")),
+        logging=LoggingSettings(path=Path("log sentinel")),
+        credential=CredentialSettings(source="windows_credential_manager", target="Credential target sentinel"),
+    )
+    request = build_request(
+        "Selected text sentinel",
+        profile,
+        {
+            "application_name": "Context application",
+            "process_name": "Context process",
+            "window_title": "Context window",
+        },
+        settings,
+    )
+
+    assert json.loads(request["parts"][2]["text"]) == {
+        "selected_text": "Selected text sentinel",
+        "source_context": expected_context,
+    }
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-102")
+@pytest.mark.parametrize("field", ["note", "user_note", "clipboard_text"])
+def test_rejects_unknown_context_including_note(field: str) -> None:
+    with pytest.raises(ValueError, match=rf"source_context\.{field} is not supported"):
+        build_request("Text", _profile(), {field: "Unexpected sentinel"}, _settings())
 
 
 @pytest.mark.spec(
