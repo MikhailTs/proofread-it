@@ -1101,3 +1101,13 @@ id = "GAP-063"
 owner = "Project owner"
 reason = "Fake-provider and renderer boundaries are covered separately; every clipboard/UI consumer rejecting raw provider data is not tested."
 close_when = "Add/review evidence for the missing cases: Inject a fake provider and verify UI/clipboard receive normalized results. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
+
+[[manual_results]]
+id = "MR-20261128-001"
+case = "MAN-PR-012"
+result = "PASS"
+timestamp = "2026-11-28T19:15:39Z"
+reviewer = "Project owner"
+head = "02669e50ecdd8d1c66a8a5d902d6490829a9f463"
+fingerprint = "41f92cbbebef8a1de1c4752637c3bf691814cc3da7b97f8c521d9b7813c393f7"
+evidence = "Project owner accepted with the caveat in docs/KNOWN-ISSUES.md, Result window copy shortcut on the Russian keyboard layout. Codex observed all 20 combinations of startup mode, hotkey and scenario on Windows 11 build 26300 with AutoHotkey 2.0.32 and a fake provider. Capture, exclusions, notifications, backend invocation and clipboard outcomes matched in both modes. The result window stayed readable after resizing and Copy result copied both lines. Ctrl+C in the result fields copied the selection on EN and left the clipboard unchanged on RU."
