@@ -503,87 +503,9 @@ fingerprint = "e6a13a1bf0ab343166636e9a53ee4e535bac4146d99c7b3d36d18ed1f475d451"
 missing = "auto"
 
 [[baseline]]
-id = "GAP-005"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-017"
-fingerprint = "2f22173887c76c67f58cf47f7f9ad3596c985ef84599d7c5fed499b90282383c"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-007"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-020"
-fingerprint = "e5b1f45ca802da56811b6c5388799cc665383e3bdab17c5abf958ae31f6ec98c"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-010"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-023"
-fingerprint = "3f59f6630d050136f9f5528216901fc95084ead14627d8760bff0e0174b2bceb"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-011"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-024"
-fingerprint = "80579abbbd23700fd67ad6ed41ab1aa8c1175dfac42cae70cfc37f118c17a89a"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-012"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-029"
-fingerprint = "2ab4195cc0c5772319d520ece52389fbe11abff8d7a7647adbe303bd8438251c"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-013"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-032"
-fingerprint = "cf8efc01ad466bce777e54733c9b27547e0eecaaaeee38c274837bbe466a5be2"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-014"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-034"
-fingerprint = "548cbc0a31cb23473a7a8146e83235236cfe83bb9041b6c0ff77758b6a62b8e8"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-015"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-037"
-fingerprint = "5850d5cbb6d654e7636aad71d55d83ca66b550bb6fc94927e69a2570de2aa1a2"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-016"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-038"
-fingerprint = "d823a04e75683670a5ea3fad38b7cf8b707295dda674c67d43db58ecc458647d"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-017"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-039"
-fingerprint = "4294b341c03d147b1e5cb0956ff62c6645eb04cf3dcde8ae71d8da4176d03390"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-018"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-040"
-fingerprint = "7ac2819f9449c92dbbded29cf7a60215a95b4a59f40002722253fea5bbf894e2"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-019"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-042"
 fingerprint = "1b1bc9d1540cb733b2304b7bb304be815adaa1517a5702055a17b297c3c19850"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-021"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-045"
-fingerprint = "9131e858e74e53d589b033082104bd0658f23f93241877e4b06ef246b4086833"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-022"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-049"
-fingerprint = "563ba71cce83b121d87659e74905aa85a8c32c20fc1f42a3edae3c2f58d58480"
 missing = "partial"
 
 [[baseline]]
@@ -635,21 +557,9 @@ fingerprint = "c03c025997506c5ee0835e57806889e2c5b2b28ef6f0e25e29ec29cdfea2a9ae"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-033"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-084"
-fingerprint = "585d999a01c40774dfd8cc2265d6787d93d12d2ee7fee35fac76f8739e0a6125"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-034"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-090"
 fingerprint = "7576a459bcee6fcac840766a10a55cd3a6789e2c57337c52d3ef0a9595ed9b00"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-035"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-091"
-fingerprint = "5a703885a4dea247faa454f0c866ab0c8be927c902f9b9ac48a6f25f2b1a1c35"
 missing = "partial"
 
 [[baseline]]
@@ -809,88 +719,10 @@ reason = "No existing test assertion was found that establishes this verificatio
 close_when = "Add/review evidence for the missing cases: Exercise both hotkeys, capture, exclusions, notification and clipboard actions in both entry modes. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
-id = "GAP-005"
-owner = "Project owner"
-reason = "Existing cases cover missing/extra profile fields, but not a non-object profiles container or every missing-field variant."
-close_when = "Add/review evidence for the missing cases: Accept the keyed object; reject arrays, missing fields and extra profile fields. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-007"
-owner = "Project owner"
-reason = "Duplicate and unknown context names are tested; non-array values and all accepted subsets are not explicitly asserted."
-close_when = "Add/review evidence for the missing cases: Reject non-arrays, duplicates and undeclared names; accept all permitted subsets. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-010"
-owner = "Project owner"
-reason = "Supported settings and a boolean rejection are tested; missing versions and all invalid version types in both documents are not exhausted."
-close_when = "Add/review evidence for the missing cases: Accept integer settings versions 1 and 2 and profile version 1; reject boolean versions and missing schema_version. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-011"
-owner = "Project owner"
-reason = "The profile unsupported-version case exists; an unsupported operational settings version lacks a dedicated assertion."
-close_when = "Add/review evidence for the missing cases: Load unsupported settings and profile versions; verify a visible configuration error naming the field. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-012"
-owner = "Project owner"
-reason = "Legacy valid loading is tested; exact missing/extra API-field rejection for schema version 1 is not covered independently."
-close_when = "Add/review evidence for the missing cases: Load a version-1 API object with exactly the specified fields; reject missing and additional fields. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-013"
-owner = "Project owner"
-reason = "Missing credential and an extra API field are covered; every version-2 missing API field is not."
-close_when = "Add/review evidence for the missing cases: Load the exact version-2 API object and require its root credential configuration. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-014"
-owner = "Project owner"
-reason = "Missing/padded targets are covered; empty/non-string targets and arbitrary extra manager fields lack dedicated cases."
-close_when = "Add/review evidence for the missing cases: Accept the manager object; reject missing, empty/padded target and extra fields. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-015"
-owner = "Project owner"
-reason = "Two invalid model strings are covered only in version 2; type and version-1 equivalence are not tested."
-close_when = "Add/review evidence for the missing cases: Reject empty, non-string and whitespace-padded model names in both versions. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-016"
-owner = "Project owner"
-reason = "Zero and boolean timeouts are covered; negative/non-integer timeouts and both-version equivalence are not."
-close_when = "Add/review evidence for the missing cases: Reject zero, negative, boolean and non-integer timeouts. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-017"
-owner = "Project owner"
-reason = "A negative token limit is covered; zero/boolean/non-integer and both-version equivalence are not."
-close_when = "Add/review evidence for the missing cases: Reject zero, negative, boolean and non-integer output-token limits. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-018"
-owner = "Project owner"
-reason = "Negative/boolean retry counts are covered; explicit zero acceptance and non-integer rejection are not."
-close_when = "Add/review evidence for the missing cases: Accept zero; reject negative, boolean and non-integer retry counts. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
 id = "GAP-019"
 owner = "Project owner"
 reason = "One configured fixed limit is asserted; different input lengths are not compared in consecutive calls."
 close_when = "Add/review evidence for the missing cases: Inspect consecutive provider calls using different text lengths: both use the configured fixed max_output_tokens. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-021"
-owner = "Project owner"
-reason = "Several invalid entries are covered, but missing lists and all list-type combinations are not."
-close_when = "Add/review evidence for the missing cases: Reject missing lists, non-arrays, empty entries and duplicate strings. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-022"
-owner = "Project owner"
-reason = "Loading editable lists is asserted; changing each list and observing changed matching in one configuration-driven test is missing."
-close_when = "Add/review evidence for the missing cases: Change each list in a temporary configuration and observe changed matching without source edits. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-023"
@@ -941,22 +773,10 @@ reason = "Set/remove and sentinel output checks exist; replacing an existing tar
 close_when = "Add/review evidence for the missing cases: Set, replace and remove a temporary target; verify input is hidden and no secret is accepted on the command line. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
-id = "GAP-033"
-owner = "Project owner"
-reason = "An injected prompt is used verbatim; removing a config prompt to prove no fallback is not explicitly tested."
-close_when = "Add/review evidence for the missing cases: Load an edited prompt, build a request, compare exact content and verify there is no source fallback copy. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
 id = "GAP-034"
 owner = "Project owner"
 reason = "CLI blocked text is asserted; the actual desktop notification is manual evidence, not established by static AHK inspection."
 close_when = "Add/review evidence for the missing cases: Trigger each exclusion kind and observe a concise blocked-action notification. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-035"
-owner = "Project owner"
-reason = "Process-over-title precedence is tested; multiple matching rules proving first-list-entry precedence are not."
-close_when = "Add/review evidence for the missing cases: Match multiple process and title rules and verify process precedence and first-match list order. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-036"

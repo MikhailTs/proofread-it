@@ -1,6 +1,7 @@
 """Unit tests for operational settings."""
 
 import json
+from itertools import combinations
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,260 @@ from proofread_it.config.loader import (
     load_profile,
     load_settings,
 )
+from proofread_it.context.policy import ExclusionMatch, find_source_exclusion
+from proofread_it.requests.builder import build_request
+
+
+def _profiles_payload() -> dict[str, object]:
+    return {"schema_version": 1, "profiles": {"proofread": {
+        "task": "proofread_english", "instructions": "Original instructions",
+        "context_fields": [],
+    }}}
+
+
+def _write_json(path: Path, value: object) -> None:
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-017")
+def test_profile_keyed_object_is_accepted(tmp_path: Path) -> None:
+    path = tmp_path / "profiles.json"
+    _write_json(path, _profiles_payload())
+    assert load_profile(path, "proofread").task == "proofread_english"
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-017")
+@pytest.mark.parametrize("container", [[], [1], "profiles", None])
+def test_profiles_container_must_be_object(tmp_path: Path, container: object) -> None:
+    path = tmp_path / "profiles.json"
+    _write_json(path, {"schema_version": 1, "profiles": container})
+    with pytest.raises(ConfigurationError, match=r"profiles\.profiles"):
+        load_profile(path, "proofread")
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-017")
+@pytest.mark.parametrize("field", ["task", "instructions", "context_fields", "extra"])
+def test_profile_exact_fields(tmp_path: Path, field: str) -> None:
+    path = tmp_path / "profiles.json"
+    profile = {"task": "proofread_english", "instructions": "Instructions", "context_fields": []}
+    if field == "extra":
+        profile[field] = "unexpected"
+    else:
+        del profile[field]
+    _write_json(path, {"schema_version": 1, "profiles": {"proofread": profile}})
+    with pytest.raises(ConfigurationError, match=rf"profiles\.profiles\.proofread\.{field}"):
+        load_profile(path, "proofread")
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-020")
+@pytest.mark.parametrize("fields", [list(c) for n in range(4) for c in combinations(
+    ("application_name", "process_name", "window_title"), n
+)])
+def test_profile_accepts_all_context_subsets(tmp_path: Path, fields: list[str]) -> None:
+    path = tmp_path / "profiles.json"
+    _write_json(path, {"schema_version": 1, "profiles": {"proofread": {
+        "task": "proofread_english", "instructions": "Instructions", "context_fields": fields,
+    }}})
+    assert load_profile(path, "proofread").context_fields == tuple(fields)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-020")
+@pytest.mark.parametrize("fields", [None, "window_title", {}, ["window_title", "window_title"], ["unknown"]])
+def test_profile_rejects_invalid_context_fields(tmp_path: Path, fields: object) -> None:
+    path = tmp_path / "profiles.json"
+    _write_json(path, {"schema_version": 1, "profiles": {"proofread": {
+        "task": "proofread_english", "instructions": "Instructions", "context_fields": fields,
+    }}})
+    with pytest.raises(ConfigurationError, match=r"profiles\.profiles\.proofread\.context_fields"):
+        load_profile(path, "proofread")
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-023")
+@pytest.mark.parametrize("document", ["settings", "profiles"])
+@pytest.mark.parametrize("version", [True, False, None])
+def test_documents_reject_boolean_or_missing_version(tmp_path: Path, document: str, version: object) -> None:
+    path = tmp_path / f"{document}.json"
+    payload = _settings_payload("events.jsonl") if document == "settings" else _profiles_payload()
+    if version is None:
+        del payload["schema_version"]
+    else:
+        payload["schema_version"] = version
+    _write_json(path, payload)
+    load = (lambda: load_settings(path)) if document == "settings" else (lambda: load_profile(path, "proofread"))
+    with pytest.raises(ConfigurationError, match=rf"{document}\.schema_version"):
+        load()
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-024")
+@pytest.mark.parametrize("document", ["settings", "profiles"])
+def test_unsupported_version_identifies_document_field(tmp_path: Path, document: str) -> None:
+    path = tmp_path / f"{document}.json"
+    payload = _settings_payload("events.jsonl") if document == "settings" else _profiles_payload()
+    payload["schema_version"] = 99
+    _write_json(path, payload)
+    load = (lambda: load_settings(path)) if document == "settings" else (lambda: load_profile(path, "proofread"))
+    with pytest.raises(ConfigurationError, match=rf"{document}\.schema_version"):
+        load()
+
+
+@pytest.mark.parametrize("version", [
+    pytest.param(1, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-029")),
+    pytest.param(2, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-032")),
+])
+@pytest.mark.parametrize("field", ["model", "timeout_seconds", "max_output_tokens", "retry_count", "extra"])
+def test_api_exact_fields(tmp_path: Path, version: int, field: str) -> None:
+    path = tmp_path / "settings.json"
+    payload = _legacy_settings_payload("events.jsonl") if version == 1 else _settings_payload("events.jsonl")
+    api = payload["api"]
+    assert isinstance(api, dict)
+    if field == "extra":
+        api[field] = 1
+    else:
+        del api[field]
+    _write_json(path, payload)
+    with pytest.raises(ConfigurationError, match=rf"settings\.api\.{field}"):
+        load_settings(path)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-029")
+def test_legacy_api_requires_environment_name(tmp_path: Path) -> None:
+    path = tmp_path / "settings.json"
+    payload = _legacy_settings_payload("events.jsonl")
+    api = payload["api"]
+    assert isinstance(api, dict)
+    del api["api_key_env"]
+    _write_json(path, payload)
+    with pytest.raises(ConfigurationError, match=r"settings\.api\.api_key_env"):
+        load_settings(path)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-032")
+def test_version_two_requires_credential_root(tmp_path: Path) -> None:
+    path = tmp_path / "settings.json"
+    payload = _settings_payload("events.jsonl")
+    del payload["credential"]
+    _write_json(path, payload)
+    with pytest.raises(ConfigurationError, match=r"settings\.credential"):
+        load_settings(path)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-034")
+@pytest.mark.parametrize("credential", [
+    {"source": "windows_credential_manager"},
+    {"source": "windows_credential_manager", "target": ""},
+    {"source": "windows_credential_manager", "target": " padded "},
+    {"source": "windows_credential_manager", "target": 12},
+    {"source": "windows_credential_manager", "target": "valid", "extra": 1},
+])
+def test_manager_credential_exact_shape(tmp_path: Path, credential: object) -> None:
+    path = tmp_path / "settings.json"
+    payload = _settings_payload("events.jsonl")
+    payload["credential"] = credential
+    _write_json(path, payload)
+    with pytest.raises(ConfigurationError, match=r"settings\.credential\."):
+        load_settings(path)
+
+
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize(("field", "value"), [
+    pytest.param("model", "", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-037")),
+    pytest.param("model", 42, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-037")),
+    pytest.param("model", " model ", marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-037")),
+    *[pytest.param("timeout_seconds", v, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-038")) for v in (0, -1, True, 1.5)],
+    *[pytest.param("max_output_tokens", v, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-039")) for v in (0, -1, True, 1.5)],
+    *[pytest.param("retry_count", v, marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-040")) for v in (-1, True, 1.5)],
+])
+def test_both_versions_validate_api_boundaries(tmp_path: Path, version: int, field: str, value: object) -> None:
+    path = tmp_path / "settings.json"
+    payload = _legacy_settings_payload("events.jsonl") if version == 1 else _settings_payload("events.jsonl")
+    api = payload["api"]
+    assert isinstance(api, dict)
+    api[field] = value
+    _write_json(path, payload)
+    with pytest.raises(ConfigurationError, match=rf"settings\.api\.{field}"):
+        load_settings(path)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-040")
+@pytest.mark.parametrize("version", [1, 2])
+def test_zero_retries_is_accepted(tmp_path: Path, version: int) -> None:
+    path = tmp_path / "settings.json"
+    payload = _legacy_settings_payload("events.jsonl") if version == 1 else _settings_payload("events.jsonl")
+    api = payload["api"]
+    assert isinstance(api, dict)
+    api["retry_count"] = 0
+    _write_json(path, payload)
+    assert load_settings(path).api.retry_count == 0
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-045")
+@pytest.mark.parametrize("field", ["process_names", "window_title_words"])
+@pytest.mark.parametrize("value", [None, "text", [""], ["Same", "same"]])
+def test_both_exclusion_lists_reject_invalid_values(tmp_path: Path, field: str, value: object) -> None:
+    path = tmp_path / "settings.json"
+    payload = _settings_payload("events.jsonl")
+    context = payload["context"]
+    assert isinstance(context, dict)
+    exclusions = context["exclusions"]
+    assert isinstance(exclusions, dict)
+    exclusions[field] = value
+    _write_json(path, payload)
+    with pytest.raises(ConfigurationError, match=rf"settings\.context\.exclusions\.{field}"):
+        load_settings(path)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-045")
+@pytest.mark.parametrize("field", ["process_names", "window_title_words"])
+def test_both_exclusion_lists_are_required(tmp_path: Path, field: str) -> None:
+    path = tmp_path / "settings.json"
+    payload = _settings_payload("events.jsonl")
+    context = payload["context"]
+    assert isinstance(context, dict)
+    exclusions = context["exclusions"]
+    assert isinstance(exclusions, dict)
+    del exclusions[field]
+    _write_json(path, payload)
+    with pytest.raises(ConfigurationError, match=rf"settings\.context\.exclusions\.{field}"):
+        load_settings(path)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-049")
+def test_editing_each_exclusion_list_changes_matching(tmp_path: Path) -> None:
+    path = tmp_path / "settings.json"
+    payload = _settings_payload("events.jsonl")
+    _write_json(path, payload)
+    before = load_settings(path).context.exclusions
+    assert find_source_exclusion("KeePass.exe", "ordinary", before) is not None
+    assert find_source_exclusion("editor.exe", "password", before) is not None
+    context = payload["context"]
+    assert isinstance(context, dict)
+    context["exclusions"] = {"process_names": ["editor.exe"], "window_title_words": ["private"]}
+    _write_json(path, payload)
+    after = load_settings(path).context.exclusions
+    assert find_source_exclusion("KeePass.exe", "password", after) is None
+    assert find_source_exclusion("editor.exe", "ordinary", after) == ExclusionMatch("process_name", "editor.exe")
+    assert find_source_exclusion("other.exe", "private", after) == ExclusionMatch("window_title_word", "private")
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-084")
+def test_edited_profile_prompt_is_used_without_fallback(tmp_path: Path) -> None:
+    profiles_path = tmp_path / "profiles.json"
+    settings_path = tmp_path / "settings.json"
+    prompt = " Edited prompt: Ω\nPreserve all whitespace. \n"
+    payload = _profiles_payload()
+    profiles = payload["profiles"]
+    assert isinstance(profiles, dict)
+    profile = profiles["proofread"]
+    assert isinstance(profile, dict)
+    profile["instructions"] = prompt
+    _write_json(profiles_path, payload)
+    _write_json(settings_path, _settings_payload("events.jsonl"))
+    request = build_request("sample", load_profile(profiles_path, "proofread"), {}, load_settings(settings_path))
+    assert request["parts"][0] == {"kind": "instructions", "text": prompt}
+    del profile["instructions"]
+    _write_json(profiles_path, payload)
+    with pytest.raises(ConfigurationError, match=r"profiles\.profiles\.proofread\.instructions"):
+        load_profile(profiles_path, "proofread")
 
 
 def _settings_payload(log_path: str) -> dict[str, object]:

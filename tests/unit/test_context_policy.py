@@ -95,3 +95,17 @@ def test_process_rules_precede_title_rules_and_missing_values_do_not_match() -> 
         kind="process_name", value="KeePass.exe"
     )
     assert find_source_exclusion(None, None, exclusions) is None
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-091")
+def test_multiple_matches_follow_process_then_list_order() -> None:
+    exclusions = ExclusionSettings(
+        process_names=("EDITOR.EXE", "editor.exe"),
+        window_title_words=("private", "password"),
+    )
+    assert find_source_exclusion("editor.exe", "password private", exclusions) == ExclusionMatch(
+        kind="process_name", value="EDITOR.EXE"
+    )
+    assert find_source_exclusion("other.exe", "password private", exclusions) == ExclusionMatch(
+        kind="window_title_word", value="private"
+    )
