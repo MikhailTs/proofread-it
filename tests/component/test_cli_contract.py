@@ -14,7 +14,11 @@ from proofread_it.concurrency import (
 )
 from proofread_it.models import LogicalRequest
 from proofread_it.providers.base import ProviderResponse
-from proofread_it.providers.credentials import CredentialError
+from proofread_it.providers.credentials import (
+    CredentialError,
+    WindowsCredentialStore,
+    resolve_api_key,
+)
 from proofread_it.source_check import BLOCKED_EXIT_CODE
 
 _SENTINEL_KEY = "cli-sentinel-key-must-not-appear"
@@ -273,6 +277,54 @@ def test_missing_credential_fails_before_constructing_the_provider(
     assert event["error"]["type"] == "CredentialError"
 
 
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-069")
+@pytest.mark.parametrize("state", ["missing_profile", "missing_file", "unreadable", "empty", "malformed", "native_error"])
+def test_real_resolver_failures_never_construct_provider(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    settings_path = _write_config(tmp_path)
+    monkeypatch.setenv("PROOFREAD_IT_SOURCE_TEXT", "Draft text")
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    secret_path = tmp_path / ".secrets" / "openai_token.txt"
+    if state == "missing_profile":
+        monkeypatch.delenv("USERPROFILE")
+    elif state in {"unreadable", "empty"}:
+        secret_path.parent.mkdir()
+        if state == "unreadable":
+            secret_path.mkdir()
+        else:
+            secret_path.write_text(" \n", encoding="utf-8")
+
+    if state in {"malformed", "native_error"}:
+        payload = json.loads(settings_path.read_text(encoding="utf-8"))
+        payload["schema_version"] = 2
+        payload["api"].pop("api_key_env")
+        payload["credential"] = {"source": "windows_credential_manager", "target": "test"}
+        settings_path.write_text(json.dumps(payload), encoding="utf-8")
+
+        class Native:
+            def read_blob(self, target: str) -> bytes:
+                assert target == "test"
+                if state == "native_error":
+                    raise CredentialError("native failure")
+                return b"x"
+
+            def write_blob(self, target: str, username: str, blob: bytes) -> None:
+                pytest.fail("unexpected write")
+
+            def delete(self, target: str) -> None:
+                pytest.fail("unexpected delete")
+
+        store = WindowsCredentialStore(Native())
+        monkeypatch.setattr("proofread_it.cli.resolve_api_key", lambda settings: resolve_api_key(settings, store=store))
+
+    monkeypatch.setattr("proofread_it.cli.OpenAIProvider", lambda *_args, **_kwargs: pytest.fail("provider constructed"))
+    assert main(["--settings", str(settings_path), "--action", "copy_final"]) == 1
+    event = json.loads((tmp_path / "events.jsonl").read_text(encoding="utf-8"))
+    assert event["stage"] == "credential"
+    assert event["logical_request"] is None
+
+
 @pytest.mark.spec(
     "spec://proofreader/DESKTOP-ASSISTANT#PR-071",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-124",
@@ -426,7 +478,10 @@ def test_parallel_invocation_is_rejected_before_credentials_or_provider(
     assert not (tmp_path / "events.jsonl").exists()
 
 
-@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-168")
+@pytest.mark.spec(
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-168",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-071",
+)
 @pytest.mark.parametrize("location", ["settings", "logging", "unselected_profile"])
 def test_unknown_config_field_is_reported_before_credential_access(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], location: str

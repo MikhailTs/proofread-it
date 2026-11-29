@@ -183,3 +183,24 @@ def test_powershell_management_wrapper_never_accepts_or_reads_the_key() -> None:
     assert "Read-Host" not in wrapper
     assert "Get-Content" not in wrapper
     assert "credential_cli" in wrapper
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-073")
+def test_command_line_secret_is_rejected_before_prompt_or_store(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    settings_path = tmp_path / "settings.json"
+    _write_settings(settings_path)
+    store = FakeCredentialStore()
+    sentinel = "command-line-sentinel"
+    with pytest.raises(SystemExit) as result:
+        main(
+            ["--settings", str(settings_path), "set", sentinel],
+            store=store,
+            prompt=lambda _message: pytest.fail("prompt must not be reached"),
+        )
+    assert result.value.code == 2
+    assert not store.writes
+    assert not store.deleted_targets
+    # argparse may echo invalid arguments; they must never be accepted as credentials.
+    capsys.readouterr()

@@ -1,6 +1,7 @@
 """Unit tests for direct credential resolution."""
 
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -136,11 +137,14 @@ def test_windows_store_writes_unicode_and_deletes_by_target() -> None:
 @pytest.mark.spec(
     "spec://proofreader/DESKTOP-ASSISTANT#PR-070",
 )
-def test_windows_source_never_falls_back_to_existing_file(tmp_path: Path) -> None:
+def test_windows_source_never_falls_back_to_existing_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     secret_path = tmp_path / ".secrets" / "openai_token.txt"
     secret_path.parent.mkdir()
     secret_path.write_text("file-sentinel", encoding="utf-8")
     store = FailingStore()
+    monkeypatch.setattr(Path, "read_text", lambda *_args, **_kwargs: pytest.fail("file accessed"))
 
     with pytest.raises(CredentialError, match="unavailable"):
         resolve_api_key(
@@ -153,3 +157,21 @@ def test_windows_source_never_falls_back_to_existing_file(tmp_path: Path) -> Non
         )
 
     assert store.read_targets == ["ProofreadIt/Missing"]
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-070")
+def test_file_source_failure_never_accesses_usable_windows_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    native = FakeNativeCredentialApi("available-key".encode("utf-16-le"))
+    store = WindowsCredentialStore(native)
+    constructor = Mock(side_effect=AssertionError("unselected Windows store constructed"))
+    monkeypatch.setattr("proofread_it.providers.credentials.WindowsCredentialStore", constructor)
+
+    with pytest.raises(CredentialError):
+        resolve_api_key(
+            CredentialSettings(source="file"), environ={"USERPROFILE": str(tmp_path)}, store=store
+        )
+
+    assert native.read_targets == []
+    constructor.assert_not_called()

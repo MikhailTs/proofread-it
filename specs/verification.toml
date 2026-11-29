@@ -521,30 +521,6 @@ fingerprint = "1b61ef4d43b0a0bec325186d83100a60bb9460caf2a3f2effff02bd15b0144d2"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-025"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-064"
-fingerprint = "20c88835c8ed35e6e8114fa2db52b1bc585e6e0c4689f3374e1d36f157c17165"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-028"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-069"
-fingerprint = "33342b263de5aea9544bd1178818e0ef0046b31270ee9fd2dfe8d90cbf8034a6"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-029"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-070"
-fingerprint = "d671942f26f5648cc1840242834e97ec02b9fd59776ea98d42adc1157b1eda3f"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-030"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-071"
-fingerprint = "273c182d55a7f287b9c6a7dfb06df70bd8e2c5238600f565d47a3b5a2b022d1c"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-031"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-072"
 fingerprint = "a00afef8217488407e1f1cd559b86c0239a2b0a870e3bdc6739dfae55b64d464"
@@ -735,30 +711,6 @@ id = "GAP-024"
 owner = "Project owner"
 reason = "Several forbidden destinations are checked, but repository/configuration scanning and every parent transport path are not complete."
 close_when = "Add/review evidence for the missing cases: Inspect configuration, logical requests, environment, arguments, output and logs for a sentinel key and authorization material. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-025"
-owner = "Project owner"
-reason = "The opt-in native round trip checks production access, while unit assertions use a fake adapter; exact native type/call arguments are not directly asserted."
-close_when = "Add/review evidence for the missing cases: Read a unique temporary generic credential through the native Python adapter for the selected target. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-028"
-owner = "Project owner"
-reason = "Missing/empty/malformed cases exist; unreadable-file/native-error cleanup and zero API calls for every resolver failure are not all exercised."
-close_when = "Add/review evidence for the missing cases: Exercise missing profile, unreadable/missing/empty file, malformed blob and native-store failure; assert no API call. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-029"
-owner = "Project owner"
-reason = "Manager-to-file fallback is rejected; file-to-manager non-access has no explicit test."
-close_when = "Add/review evidence for the missing cases: Keep the unselected source usable and verify selected-source failure never accesses it. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-030"
-owner = "Project owner"
-reason = "Exclusion/profile/selection/concurrency gates are tested; a configuration failure explicitly proving zero resolver calls is missing."
-close_when = "Add/review evidence for the missing cases: Fail each configuration, concurrency, exclusion, profile and selection gate; assert the resolver is not called. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-031"
