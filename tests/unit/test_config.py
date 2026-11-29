@@ -670,3 +670,68 @@ def test_operational_settings_do_not_change_valid_profile(tmp_path: Path) -> Non
     assert first_profile.task == "proofread_english"
     assert first_profile.instructions == "Proofread the input.\n"
     assert first_profile.context_fields == ("window_title",)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-168")
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("section", ["root", "logging"])
+def test_settings_reject_arbitrary_unknown_fields(
+    tmp_path: Path, version: int, section: str
+) -> None:
+    payload = _legacy_settings_payload("events.jsonl") if version == 1 else _settings_payload("events.jsonl")
+    target = payload if section == "root" else payload["logging"]
+    assert isinstance(target, dict)
+    target["unexpected_field"] = True
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    field_path = "settings.unexpected_field" if section == "root" else "settings.logging.unexpected_field"
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(path)
+    assert str(error.value) == f"{field_path} is not supported"
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-168")
+@pytest.mark.parametrize("version", [1, 2])
+def test_logging_typo_reports_unknown_field(tmp_path: Path, version: int) -> None:
+    payload = (
+        _legacy_settings_payload("events.jsonl")
+        if version == 1
+        else _settings_payload("events.jsonl")
+    )
+    payload["logging"] = {"paht": "events.jsonl"}
+    path = tmp_path / "settings.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ConfigurationError) as error:
+        load_settings(path)
+
+    assert str(error.value) == "settings.logging.paht is not supported"
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-168")
+@pytest.mark.parametrize("location", ["root", "selected", "unselected"])
+def test_profiles_reject_arbitrary_unknown_fields(tmp_path: Path, location: str) -> None:
+    profile = {"task": "proofread", "instructions": "Edit", "context_fields": []}
+    payload = {"schema_version": 1, "profiles": {"chosen": dict(profile), "other-name": dict(profile)}}
+    if location == "root":
+        payload["unexpected_field"] = True
+        field_path = "profiles.unexpected_field"
+    else:
+        name = "chosen" if location == "selected" else "other-name"
+        payload["profiles"][name]["unexpected_field"] = True
+        field_path = f"profiles.profiles.{name}.unexpected_field"
+    path = tmp_path / "profiles.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ConfigurationError) as error:
+        load_profile(path, "chosen")
+    assert str(error.value) == f"{field_path} is not supported"
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-168")
+@pytest.mark.parametrize("name", ["proofread", "another profile", "custom-name_42"])
+def test_valid_arbitrary_profile_names_are_accepted(tmp_path: Path, name: str) -> None:
+    path = tmp_path / "profiles.json"
+    path.write_text(json.dumps({"schema_version": 1, "profiles": {
+        name: {"task": "proofread", "instructions": "Edit", "context_fields": []}
+    }}), encoding="utf-8")
+    assert load_profile(path, name).name == name

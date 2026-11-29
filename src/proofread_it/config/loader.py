@@ -1,7 +1,7 @@
 """Operational configuration loading."""
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Set
 from pathlib import Path
 from typing import Literal, cast
 
@@ -19,9 +19,20 @@ from proofread_it.config.schemas import (
 )
 
 _CONTEXT_FIELDS = frozenset(("application_name", "process_name", "window_title"))
-_PROOFREADING_POLICY_FIELDS = frozenset(
-    ("instructions", "editing_policy", "output_policy", "tone_guidance", "register_guidance")
+_SETTINGS_V1_ROOT_KEYS = frozenset(
+    {"schema_version", "api", "default_profile", "context", "concurrency", "logging"}
 )
+_SETTINGS_V2_ROOT_KEYS = _SETTINGS_V1_ROOT_KEYS | {"credential"}
+_SETTINGS_V2_API_KEYS = frozenset({"model", "timeout_seconds", "max_output_tokens", "retry_count"})
+_SETTINGS_V1_API_KEYS = _SETTINGS_V2_API_KEYS | {"api_key_env"}
+_CONTEXT_KEYS = frozenset({"fields", "exclusions"})
+_EXCLUSIONS_KEYS = frozenset({"process_names", "window_title_words"})
+_CONCURRENCY_KEYS = frozenset({"lock_path"})
+_LOGGING_KEYS = frozenset({"path"})
+_FILE_CREDENTIAL_KEYS = frozenset({"source"})
+_WINDOWS_CREDENTIAL_KEYS = _FILE_CREDENTIAL_KEYS | {"target"}
+_PROFILES_V1_ROOT_KEYS = frozenset({"schema_version", "profiles"})
+_PROFILE_V1_KEYS = frozenset({"task", "instructions", "context_fields"})
 
 
 class ConfigurationError(ValueError):
@@ -36,7 +47,8 @@ def load_settings(path: Path) -> Settings:
     if type(schema_version) is not int or schema_version not in (1, 2):
         raise ConfigurationError("settings.schema_version must be 1 or 2")
 
-    _reject_proofreading_policy_fields(payload)
+    root_keys = _SETTINGS_V1_ROOT_KEYS if schema_version == 1 else _SETTINGS_V2_ROOT_KEYS
+    _require_exact_keys(payload, root_keys, "settings")
 
     default_profile = payload.get("default_profile")
     if not isinstance(default_profile, str) or not default_profile.strip():
@@ -49,13 +61,9 @@ def load_settings(path: Path) -> Settings:
     if schema_version == 1:
         _require_exact_keys(
             api_payload,
-            {"model", "api_key_env", "timeout_seconds", "max_output_tokens", "retry_count"},
+            _SETTINGS_V1_API_KEYS,
             "settings.api",
         )
-        if "credential" in payload:
-            raise ConfigurationError(
-                "settings.credential is not supported by settings.schema_version 1"
-            )
         api_key_env_value = api_payload.get("api_key_env")
         if (
             not isinstance(api_key_env_value, str)
@@ -72,7 +80,7 @@ def load_settings(path: Path) -> Settings:
     else:
         _require_exact_keys(
             api_payload,
-            {"model", "timeout_seconds", "max_output_tokens", "retry_count"},
+            _SETTINGS_V2_API_KEYS,
             "settings.api",
         )
         credential = _load_credential_settings(payload.get("credential"))
@@ -100,14 +108,14 @@ def load_settings(path: Path) -> Settings:
     context_payload = payload.get("context")
     if not isinstance(context_payload, dict):
         raise ConfigurationError("settings.context must be an object")
-    _require_exact_keys(context_payload, {"fields", "exclusions"}, "settings.context")
+    _require_exact_keys(context_payload, _CONTEXT_KEYS, "settings.context")
     context_fields = _load_context_fields(context_payload.get("fields"), "settings.context.fields")
     exclusions_payload = context_payload.get("exclusions")
     if not isinstance(exclusions_payload, dict):
         raise ConfigurationError("settings.context.exclusions must be an object")
     _require_exact_keys(
         exclusions_payload,
-        {"process_names", "window_title_words"},
+        _EXCLUSIONS_KEYS,
         "settings.context.exclusions",
     )
     process_names = _load_unique_strings(
@@ -122,7 +130,7 @@ def load_settings(path: Path) -> Settings:
     concurrency_payload = payload.get("concurrency")
     if not isinstance(concurrency_payload, dict):
         raise ConfigurationError("settings.concurrency must be an object")
-    _require_exact_keys(concurrency_payload, {"lock_path"}, "settings.concurrency")
+    _require_exact_keys(concurrency_payload, _CONCURRENCY_KEYS, "settings.concurrency")
     lock_path = _load_path(
         concurrency_payload.get("lock_path"),
         "settings.concurrency.lock_path",
@@ -132,6 +140,7 @@ def load_settings(path: Path) -> Settings:
     logging_payload = payload.get("logging")
     if not isinstance(logging_payload, dict):
         raise ConfigurationError("settings.logging must be an object")
+    _require_exact_keys(logging_payload, _LOGGING_KEYS, "settings.logging")
     log_path = _load_path(
         logging_payload.get("path"),
         "settings.logging.path",
@@ -167,10 +176,10 @@ def _load_credential_settings(value: object) -> CredentialSettings:
 
     source = value.get("source")
     if source == "file":
-        _require_exact_keys(value, {"source"}, "settings.credential")
+        _require_exact_keys(value, _FILE_CREDENTIAL_KEYS, "settings.credential")
         return CredentialSettings(source="file")
     if source == "windows_credential_manager":
-        _require_exact_keys(value, {"source", "target"}, "settings.credential")
+        _require_exact_keys(value, _WINDOWS_CREDENTIAL_KEYS, "settings.credential")
         target = value.get("target")
         if (
             not isinstance(target, str)
@@ -190,17 +199,10 @@ def _load_credential_settings(value: object) -> CredentialSettings:
     )
 
 
-def _reject_proofreading_policy_fields(payload: Mapping[str, object]) -> None:
-    """Reject language-policy controls, which belong in profile instructions."""
-    prohibited = sorted(_PROOFREADING_POLICY_FIELDS.intersection(payload))
-    if prohibited:
-        raise ConfigurationError(f"settings.{prohibited[0]} is not supported")
-
-
 def load_profile(path: Path, name: str) -> Profile:
     """Load one named profile from a schema-version-1 profiles document."""
     payload = _load_json_object(path, document_name="profiles")
-    _require_exact_keys(payload, {"schema_version", "profiles"}, "profiles")
+    _require_exact_keys(payload, _PROFILES_V1_ROOT_KEYS, "profiles")
 
     schema_version = payload.get("schema_version")
     if type(schema_version) is not int or schema_version != 1:
@@ -209,12 +211,17 @@ def load_profile(path: Path, name: str) -> Profile:
     profiles = payload.get("profiles")
     if not isinstance(profiles, dict):
         raise ConfigurationError("profiles.profiles must be an object")
+    for profile_name, profile_value in profiles.items():
+        profile_path = f"profiles.profiles.{profile_name}"
+        if not isinstance(profile_value, dict):
+            raise ConfigurationError(f"{profile_path} must be an object")
+        _require_exact_keys(profile_value, _PROFILE_V1_KEYS, profile_path)
+
     raw_profile = profiles.get(name)
     if not isinstance(raw_profile, dict):
         raise ConfigurationError(f"profiles.profiles.{name} must be an object")
 
     field_path = f"profiles.profiles.{name}"
-    _require_exact_keys(raw_profile, {"task", "instructions", "context_fields"}, field_path)
 
     task = raw_profile.get("task")
     if not isinstance(task, str) or not task.strip():
@@ -251,15 +258,15 @@ def _load_json_object(path: Path, *, document_name: str) -> dict[str, object]:
 
 
 def _require_exact_keys(
-    payload: Mapping[str, object], expected: set[str], field_path: str
+    payload: Mapping[str, object], expected: Set[str], field_path: str
 ) -> None:
     actual = set(payload)
-    missing = sorted(expected - actual)
-    if missing:
-        raise ConfigurationError(f"{field_path}.{missing[0]} is required")
     unknown = sorted(actual - expected)
     if unknown:
         raise ConfigurationError(f"{field_path}.{unknown[0]} is not supported")
+    missing = sorted(expected - actual)
+    if missing:
+        raise ConfigurationError(f"{field_path}.{missing[0]} is required")
 
 
 def _load_context_fields(value: object, field_path: str) -> tuple[ContextField, ...]:

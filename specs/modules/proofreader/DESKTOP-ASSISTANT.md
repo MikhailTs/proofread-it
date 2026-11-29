@@ -243,6 +243,16 @@ This derived checklist groups the canonical atomic requirements below; checkboxe
 
 **Traceability:** Source proposal `SPEC-005` through `SPEC-007`, `SPEC-009`, `SPEC-016` through `SPEC-018`, and `SPEC-061` through `SPEC-064`; `config/profiles.json`; automatic links are now derived from per-test markers Current automatic links are declared on individual pytest cases; manual scenarios and initial gaps are in `specs/verification.toml`. Generate the derived report with `uv run python -m tools.spec_traceability report`.
 
+### PR-168 — Reject undeclared configuration fields {#PR-168}
+
+**Normative:** Each supported settings and profiles schema MUST reject undeclared fields at the root and in every nested object, including every profile in the profile-name map, and identify the undeclared field's path in a configuration error.
+
+**Verification:** Reject arbitrary extra fields in settings versions 1 and 2, nested objects, the profiles root, and selected and unselected profiles; accept valid supported versions and arbitrary profile names. Verify the CLI reports the field path before credential resolution.
+
+**Method:** auto
+
+**Applies:** current
+
 ### PR-014 — Separate configuration files {#PR-014}
 
 **Normative:** The application MUST load two distinct, human-editable JSON files: `settings.json` for operational behavior and `profiles.json` for model-processing behavior.
@@ -2121,3 +2131,5 @@ Issue: Review semantic preservation of the atomic split and adequacy of initial 
 Evidence: docs/spec-requirement-migration.md; derived report; initial gaps in specs/verification.toml.
 Decision: Project owner explicitly accepted spec://proofreader/DESKTOP-ASSISTANT#testability on 2026-10-13 in the current conversation. Semantic preservation and the initial verification mappings and gap inventory are accepted; this does not close coverage gaps or record manual verification results.
 -->
+
+- 2026-11-28 — Project owner — `spec://proofreader/DESKTOP-ASSISTANT#configuration`, `spec://proofreader/DESKTOP-ASSISTANT#PR-168`: `selected forbidden names and incomplete document validation -> reject every undeclared schema field throughout both configuration documents with its path`; reason: `enforce the decided strict schema consistently`; invalidates: `prior configuration loader, CLI and traceability evidence`; review: `strict-configuration-fields` (CLOSED).

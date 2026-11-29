@@ -424,3 +424,30 @@ def test_parallel_invocation_is_rejected_before_credentials_or_provider(
     assert captured.err.strip() == CONCURRENT_MESSAGE
     assert not constructed
     assert not (tmp_path / "events.jsonl").exists()
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-168")
+@pytest.mark.parametrize("location", ["settings", "logging", "unselected_profile"])
+def test_unknown_config_field_is_reported_before_credential_access(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], location: str
+) -> None:
+    settings_path = _write_config(tmp_path)
+    path = settings_path if location != "unselected_profile" else settings_path.with_name("profiles.json")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if location == "settings":
+        payload["unexpected_field"] = True
+        field_path = "settings.unexpected_field"
+    elif location == "logging":
+        payload["logging"]["unexpected_field"] = True
+        field_path = "settings.logging.unexpected_field"
+    else:
+        payload["profiles"]["other"] = dict(payload["profiles"]["proofread"], unexpected_field=True)
+        field_path = "profiles.profiles.other.unexpected_field"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    monkeypatch.setenv("PROOFREAD_IT_SOURCE_TEXT", "Draft text")
+    monkeypatch.setattr("proofread_it.cli.resolve_api_key", lambda _settings: pytest.fail("credential read"))
+
+    exit_code = main(["--settings", str(settings_path), "--action", "show_full"])
+
+    assert exit_code == 1
+    assert f"{field_path} is not supported" in capsys.readouterr().err
