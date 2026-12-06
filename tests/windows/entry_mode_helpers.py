@@ -126,6 +126,7 @@ def write_editor_controller(path: Path) -> None:
                 'editor := Gui("+AlwaysOnTop", "GAP-003 controlled editor")',
                 'selection := editor.AddEdit("w500 h120", "Selection from entry mode test.")',
                 "try {",
+                '    A_Clipboard := "GAP-003 sentinel ✓"',
                 "    editor.Show()",
                 '    WinActivate("ahk_id " editor.Hwnd)',
                 '    if !WinWaitActive("ahk_id " editor.Hwnd, , 1) {',
@@ -144,6 +145,11 @@ def write_editor_controller(path: Path) -> None:
                 "    if !FileExist(eventLogPath) {",
                 '        throw Error("The hotkey did not complete a backend invocation.")',
                 "    }",
+                '    expected := "Fixture final.`r`nSecond line."',
+                "    while (A_Clipboard != expected && A_TickCount < deadline)",
+                "        Sleep(25)",
+                '    if (A_Clipboard != expected)',
+                '        throw Error("copy_final did not update the clipboard.")',
                 '    FileAppend("completed", statusPath, "UTF-8")',
                 "    exitCode := 0",
                 "} catch as caughtError {",
@@ -176,6 +182,9 @@ def write_scenario_controller(path: Path) -> None:
                 'cliPidPath := A_Args[7]',
                 'entryPid := A_Args[8]',
                 'widgetPrefix := A_Args[9]',
+                'action := A_Args[10]',
+                'copyCountPath := A_Args[11]',
+                'copyCount := 0',
                 'FileAppend("controller started`n", tracePath, "UTF-8")',
                 'title := "GAP-004 " scenario',
                 'clipboardBackup := ClipboardAll()',
@@ -184,6 +193,7 @@ def write_scenario_controller(path: Path) -> None:
                 'exitCode := 1',
                 'editor := Gui("+AlwaysOnTop", title)',
                 'selection := editor.AddEdit("w500 h120", selectionText)',
+                'OnMessage(0x100, CountCopyKey)',
                 'FileAppend("editor created`n", tracePath, "UTF-8")',
                 "try {",
                 "    A_Clipboard := sentinel",
@@ -200,7 +210,7 @@ def write_scenario_controller(path: Path) -> None:
                 '    if (selectionText != "")',
                 '        Send("^a")',
                 '    FileAppend("selection sent`n", tracePath, "UTF-8")',
-                '    actionKey := (scenario = "copy_final" || scenario = "title_exclusion" || scenario = "backend_failure") ? "^!+e" : "^!e"',
+                '    actionKey := (action = "copy_final") ? "^!+e" : "^!e"',
                 '    FileAppend("process=" WinGetProcessName("ahk_id " editor.Hwnd) "`ntitle=" title "`n", statusPath, "UTF-8")',
                 '    FileAppend("editor active`n", tracePath, "UTF-8")',
                 "    Sleep(150)",
@@ -234,8 +244,13 @@ def write_scenario_controller(path: Path) -> None:
                 '        failureWindow := "Proofread It ahk_pid " entryPid',
                 '        if !WinWait(failureWindow, , 30)',
                 '            throw Error("Failure notification did not appear.")',
-                '        for control in WinGetControls(failureWindow)',
-                '            FileAppend(ControlGetText(control, failureWindow) "`n", uiPath, "UTF-8")',
+                '        for control in WinGetControls(failureWindow) {',
+                '            if (SubStr(control, 1, 6) = "Static") {',
+                '                controlText := ControlGetText(control, failureWindow)',
+                '                if (controlText != "")',
+                '                    FileAppend(controlText, uiPath, "UTF-8")',
+                '            }',
+                '        }',
                 '        WinClose(failureWindow)',
                 "    }",
                 '    if !ClipWait(1.0)',
@@ -248,12 +263,18 @@ def write_scenario_controller(path: Path) -> None:
                 '    FileAppend("error: " caughtError.Message "`n", tracePath, "UTF-8")',
                 '    FileAppend("error: " caughtError.Message, statusPath, "UTF-8")',
                 "} finally {",
+                '    FileAppend(copyCount, copyCountPath, "UTF-8")',
                 '    if IsSet(resultWindow) && WinExist(resultWindow)',
                 '        WinClose(resultWindow)',
                 "    A_Clipboard := clipboardBackup",
                 "    editor.Destroy()",
                 "}",
                 "ExitApp(exitCode)",
+                "CountCopyKey(wParam, lParam, msg, hwnd) {",
+                "    global selection, copyCount",
+                '    if (hwnd = selection.Hwnd && wParam = 0x43 && GetKeyState("Ctrl"))',
+                "        copyCount += 1",
+                "}",
             )
         )
         + "\n",
@@ -288,11 +309,17 @@ from proofread_it.providers.base import ProviderResponse
 from proofread_it.presentation import result_window
 
 
+def record_call(name):
+    with open(os.environ["PROOFREAD_IT_CALLS"], "a", encoding="utf-8") as calls:
+        calls.write(name + "\\n")
+
+
 class FakeProvider:
     def __init__(self, *args, **kwargs):
         pass
 
     def send(self, request):
+        record_call("provider")
         if os.environ.get("PROOFREAD_IT_FAKE_PROVIDER_FAILURE") == "1":
             raise ProviderError("GAP-004 fake provider failure")
         return ProviderResponse(
@@ -331,6 +358,7 @@ def main():
     if command == "invocation-failure":
         return invocation_failure.main(arguments)
     if command == "cli":
+        record_call("cli")
         with open(os.environ["PROOFREAD_IT_FAKE_CLI_PID"], "w", encoding="utf-8") as pid_file:
             pid_file.write(str(os.getpid()))
         original_create_text = result_window._read_only_text
@@ -352,7 +380,11 @@ def main():
             return widget
 
         result_window._read_only_text = observe_text
-        cli.resolve_api_key = lambda credential: "fixture-key"
+        def resolve_key(credential):
+            record_call("resolver")
+            return "fixture-key"
+
+        cli.resolve_api_key = resolve_key
         cli.OpenAIProvider = FakeProvider
         return cli.main(arguments)
     raise ValueError(f"Unknown fake uv command: {command}")

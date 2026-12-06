@@ -44,10 +44,13 @@ _GAP_004_SCENARIOS = (
         marks=pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-129"),
         id="copy_final",
     ),
-    EntryScenario("process_exclusion", "show_full", _SELECTION, exclusion="process"),
-    EntryScenario("title_exclusion", "copy_final", _SELECTION, exclusion="title"),
-    EntryScenario("no_selection", "show_full", ""),
-    EntryScenario("backend_failure", "copy_final", _SELECTION, provider_failure=True),
+    *(EntryScenario("process_exclusion", action, _SELECTION, exclusion="process")
+      for action in ("show_full", "copy_final")),
+    *(EntryScenario("title_exclusion", action, _SELECTION, exclusion="title")
+      for action in ("show_full", "copy_final")),
+    *(EntryScenario("no_selection", action, "") for action in ("show_full", "copy_final")),
+    *(EntryScenario("backend_failure", action, _SELECTION, provider_failure=True)
+      for action in ("show_full", "copy_final")),
 )
 
 
@@ -84,6 +87,7 @@ def _test_environment(
     environment["PROOFREAD_IT_FAKE_RUNNER"] = str(layout.fake_runner)
     environment["PROOFREAD_IT_FAKE_CLI_PID"] = str(layout.cli_pid)
     environment["PROOFREAD_IT_WIDGET_PREFIX"] = str(layout.widget_prefix)
+    environment["PROOFREAD_IT_CALLS"] = str(layout.root / "calls.txt")
     if provider_failure:
         environment["PROOFREAD_IT_FAKE_PROVIDER_FAILURE"] = "1"
     else:
@@ -199,7 +203,7 @@ def test_shipped_entry_runs_from_direct_and_include_hosts(
 
 
 @pytest.mark.parametrize("mode", ["direct", "included"])
-@pytest.mark.parametrize("scenario", _GAP_004_SCENARIOS, ids=lambda item: item.name)
+@pytest.mark.parametrize("scenario", _GAP_004_SCENARIOS, ids=lambda item: f"{item.name}-{item.action}")
 @pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-012")
 def test_entry_modes_preserve_hotkey_boundary_behavior(
     tmp_path: Path,
@@ -226,6 +230,7 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
     controller = tmp_path / "gap-004-controlled-editor.ahk"
     status_path = tmp_path / "controller-status.txt"
     clipboard_path = tmp_path / "clipboard.txt"
+    copy_count_path = tmp_path / "copy-count.txt"
     ui_path = tmp_path / "observed-ui.txt"
     trace_path = tmp_path / "controller-trace.txt"
     controller_error_path = tmp_path / "controller-stderr.txt"
@@ -269,6 +274,8 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
                     str(layout.cli_pid),
                     str(process.pid),
                     str(layout.widget_prefix),
+                    scenario.action,
+                    str(copy_count_path),
                 ],
                 cwd=tmp_path,
                 env=_test_environment(layout, provider_failure=scenario.provider_failure),
@@ -307,6 +314,14 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
         )
         event_lines = layout.event_log.read_text(encoding="utf-8").splitlines()
         events = [json.loads(line) for line in event_lines]
+        calls_path = layout.root / "calls.txt"
+        calls = calls_path.read_text(encoding="utf-8").splitlines() if calls_path.exists() else []
+        copy_count = int(copy_count_path.read_text(encoding="utf-8-sig"))
+        if scenario.name in {"show_full", "copy_final", "backend_failure"}:
+            assert calls == ["cli", "resolver", "provider"]
+        else:
+            assert calls == []
+        assert copy_count == (0 if scenario.exclusion else 1)
 
         if scenario.name in {"show_full", "copy_final"}:
             assert len(events) == 1
@@ -321,8 +336,10 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
             }
             if scenario.name == "show_full":
                 assert observed_clipboard == _SENTINEL
-                assert "Fixture explanation." in observed_ui
-                assert "Fixture final." in observed_ui
+                explanation = Path(f"{layout.widget_prefix}0.txt").read_text(encoding="utf-8")
+                result = Path(f"{layout.widget_prefix}1.txt").read_text(encoding="utf-8")
+                assert explanation == "Fixture explanation."
+                assert result == _FINAL_TEXT
             else:
                 assert observed_clipboard == _FINAL_TEXT
         elif scenario.exclusion is not None:
@@ -332,9 +349,14 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
             assert event["event"] == "invocation_blocked"
             assert event["action"] == scenario.action
             expected_kind = "process_name" if scenario.exclusion == "process" else "window_title_word"
-            assert event["context_policy"]["matched_exclusion"]["kind"] == expected_kind
-            assert "Proofreading is blocked by source exclusion" in observed_ui
-            assert "invocation_completed" not in event_lines[0]
+            expected_value = Path(executable).name if scenario.exclusion == "process" else f"GAP-004 {scenario.name}"
+            assert event["context_policy"]["matched_exclusion"] == {"kind": expected_kind, "value": expected_value}
+            assert event["source"]["process_name"] == Path(executable).name
+            assert event["source"]["window_title"] == f"GAP-004 {scenario.name}"
+            assert event["profile"] == "proofread"
+            assert set(event) == {"timestamp", "event", "profile", "action", "source", "context_policy"}
+            assert _SELECTION not in event_lines[0]
+            assert observed_ui == f"Proofreading is blocked by source exclusion: {expected_kind}={expected_value}.\n"
         else:
             assert observed_clipboard == _SENTINEL
             assert len(events) == 1
@@ -344,10 +366,11 @@ def test_entry_modes_preserve_hotkey_boundary_behavior(
             if scenario.name == "no_selection":
                 assert event["stage"] == "selection"
                 assert event["source_text"] is None
-                assert "No selected text was detected." in observed_ui
+                assert observed_ui == "No selected text was detected."
             else:
                 assert event["error"]["type"] == "ProviderError"
-                assert "GAP-004 fake provider failure" in observed_ui
+                assert observed_ui == "GAP-004 fake provider failure\n"
+        assert "fixture-key" not in observed_ui
     finally:
         _stop_owned_process(process)
 
