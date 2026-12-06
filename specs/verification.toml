@@ -503,12 +503,6 @@ fingerprint = "e6a13a1bf0ab343166636e9a53ee4e535bac4146d99c7b3d36d18ed1f475d451"
 missing = "auto"
 
 [[baseline]]
-id = "GAP-019"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-042"
-fingerprint = "1b1bc9d1540cb733b2304b7bb304be815adaa1517a5702055a17b297c3c19850"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-023"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-059"
 fingerprint = "a1641c191a22fb33f3cb5567fe6711176c79eb108a8bfc3f85513c4c1e5bcd0f"
@@ -539,33 +533,9 @@ fingerprint = "7576a459bcee6fcac840766a10a55cd3a6789e2c57337c52d3ef0a9595ed9b00"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-036"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-096"
-fingerprint = "4e45e65e538e0e2b802c0393dfe7ebada8002218d91d99068763ea26817eb3b1"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-039"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-103"
 fingerprint = "cdf7b22495768ef1e30a55faf3b5091df8491d644563f4c79a9e6d51029610df"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-040"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-106"
-fingerprint = "910940cfeedb83622c6b98545a5eee7715dc424960020406dd23fc5bba1d9d53"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-041"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-111"
-fingerprint = "ac2501af90c6f1fcc9592ec6c6593dce41f02df92fd2064bb5c23c401754486a"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-043"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-116"
-fingerprint = "0e16e23045114d6e88d9ea18306238a6d615d3463d6ff034630e517496811796"
 missing = "partial"
 
 [[baseline]]
@@ -695,12 +665,6 @@ reason = "No existing test assertion was found that establishes this verificatio
 close_when = "Add/review evidence for the missing cases: Exercise both hotkeys, capture, exclusions, notification and clipboard actions in both entry modes. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
-id = "GAP-019"
-owner = "Project owner"
-reason = "One configured fixed limit is asserted; different input lengths are not compared in consecutive calls."
-close_when = "Add/review evidence for the missing cases: Inspect consecutive provider calls using different text lengths: both use the configured fixed max_output_tokens. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
 id = "GAP-023"
 owner = "Project owner"
 reason = "Parent/wrapper sentinel and static AHK checks exist; the included-host path is not dynamically exercised for key exposure."
@@ -731,34 +695,10 @@ reason = "CLI blocked text is asserted; the actual desktop notification is manua
 close_when = "Add/review evidence for the missing cases: Trigger each exclusion kind and observe a concise blocked-action notification. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
-id = "GAP-036"
-owner = "Project owner"
-reason = "An unknown input field is tested only in the request-builder cases; all three allowed-member variants are not individually validated."
-close_when = "Add/review evidence for the missing cases: Accept the three listed context members and reject every undeclared field. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
 id = "GAP-039"
 owner = "Project owner"
 reason = "JSON separation is tested; semantic resistance to hostile text/metadata requires the manual case and is not inferred from encoding."
 close_when = "Add/review evidence for the missing cases: Send instruction-looking text and source metadata; verify encoding/separation and manually confirm proofreading rather than instruction execution. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-040"
-owner = "Project owner"
-reason = "Invalid text and selected context types are covered; the complete accepted/rejected context-type matrix is not."
-close_when = "Add/review evidence for the missing cases: Validate the exact dynamic object, optional context types and non-empty selected text. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-041"
-owner = "Project owner"
-reason = "Round-trip serialization is asserted; an explicit no-implicit-read/no-interpolation guard is not established by these cases alone."
-close_when = "Add/review evidence for the missing cases: Round-trip adversarial dynamic strings; inspect builder for a JSON serializer and absence of prompt interpolation. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-043"
-owner = "Project owner"
-reason = "Parser shape cases exist; direct equivalence of the provider schema and every local validation rule is not proven."
-close_when = "Add/review evidence for the missing cases: Validate populated/empty correction lists and reject all invalid object shapes against the single schema. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-044"

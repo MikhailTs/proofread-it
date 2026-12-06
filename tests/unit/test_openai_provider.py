@@ -43,14 +43,14 @@ from proofread_it.providers.openai import OpenAIProvider
 _SENTINEL_KEY = "provider-sentinel-key-must-not-appear"
 
 
-def _settings(*, retry_count: int = 2) -> Settings:
+def _settings(*, retry_count: int = 2, max_output_tokens: int = 2048) -> Settings:
     return Settings(
         schema_version=1,
         api=ApiSettings(
             model="gpt-5.6-luna",
             api_key_env="OPENAI_API_KEY",
             timeout_seconds=30,
-            max_output_tokens=2048,
+            max_output_tokens=max_output_tokens,
             retry_count=retry_count,
         ),
         default_profile="proofread",
@@ -189,6 +189,24 @@ def test_maps_the_logical_request_to_one_stateless_strict_response_call() -> Non
     assert _SENTINEL_KEY not in repr(sent_arguments)
     assert response.response_id == "resp_test"
     assert response.output_text == '{"final_text":"She goes."}'
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-042")
+def test_output_limit_is_fixed_across_different_input_lengths() -> None:
+    client = _FakeClient()
+    provider = OpenAIProvider(
+        _settings(max_output_tokens=1234), _SENTINEL_KEY, client_factory=_factory_for(client, [])
+    )
+    short = _request()
+    long = _request()
+    long["parts"][2]["text"] = '{"selected_text":"' + "long text " * 1000 + '"}'
+
+    provider.send(short)
+    provider.send(long)
+
+    assert len(client.responses.calls) == 2
+    assert client.responses.calls[0]["input"] != client.responses.calls[1]["input"]
+    assert [call["max_output_tokens"] for call in client.responses.calls] == [1234, 1234]
 
 
 def _status_error(
