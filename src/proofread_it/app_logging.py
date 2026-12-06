@@ -60,16 +60,26 @@ def _sanitize(value: object, sensitive_values: tuple[str, ...]) -> object:
         result: dict[str, object] = {}
         for key, item in value.items():
             normalized_key = "".join(character for character in str(key).casefold() if character.isalnum())
+            safe_key = _sanitize_text(str(key), sensitive_values)
+            base_key = safe_key
+            suffix = 2
+            while safe_key in result:
+                safe_key = f"{base_key} [{suffix}]"
+                suffix += 1
             if normalized_key in _SENSITIVE_KEYS:
-                result[str(key)] = _REDACTED
+                result[safe_key] = _REDACTED
             else:
-                result[str(key)] = _sanitize(item, sensitive_values)
+                result[safe_key] = _sanitize(item, sensitive_values)
         return result
     if isinstance(value, (list, tuple)):
         return [_sanitize(item, sensitive_values) for item in value]
     if isinstance(value, str):
-        sanitized = _BEARER_PATTERN.sub(f"Bearer {_REDACTED}", value)
-        for sensitive_value in sensitive_values:
-            sanitized = sanitized.replace(sensitive_value, _REDACTED)
-        return sanitized
+        return _sanitize_text(value, sensitive_values)
     return value
+
+
+def _sanitize_text(value: str, sensitive_values: tuple[str, ...]) -> str:
+    sanitized = _BEARER_PATTERN.sub(f"Bearer {_REDACTED}", value)
+    for sensitive_value in sensitive_values:
+        sanitized = sanitized.replace(sensitive_value, _REDACTED)
+    return sanitized

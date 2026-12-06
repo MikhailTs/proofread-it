@@ -292,6 +292,7 @@ def test_translates_sdk_errors_without_exposing_provider_details(
 
 @pytest.mark.spec(
     "spec://proofreader/DESKTOP-ASSISTANT#PR-105",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-143",
 )
 def test_rejects_an_invalid_logical_envelope_before_calling_the_sdk() -> None:
     client = _FakeClient()
@@ -428,3 +429,83 @@ def test_transport_retry_is_reported_without_request_or_header_data() -> None:
     ]
     assert _SENTINEL_KEY not in repr(retry_events)
     assert "sentinel transport detail" not in repr(retry_events)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-142")
+@pytest.mark.parametrize("failure", ["connection", "timeout", 409, 429, 500, 503])
+def test_retryable_failures_exhaust_configured_attempts(failure: str | int) -> None:
+    attempts: list[httpx2.Request] = []
+    clients: list[OpenAI] = []
+    events: list[RetryEvent] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        attempts.append(request)
+        if failure == "connection":
+            raise httpx2.ConnectError("connection failure", request=request)
+        if failure == "timeout":
+            raise httpx2.ReadTimeout("timeout", request=request)
+        assert isinstance(failure, int)
+        return httpx2.Response(
+            failure, request=request, headers={"retry-after-ms": "1"},
+            json={"error": {"message": "failure", "code": "failure"}},
+        )
+
+    def factory(**kwargs: object) -> object:
+        client = OpenAI(api_key=str(kwargs["api_key"]), max_retries=int(kwargs["max_retries"]),
+                        base_url="https://api.openai.test/v1/", http_client=kwargs["http_client"])  # type: ignore[arg-type]
+        clients.append(client)
+        return client
+
+    provider = OpenAIProvider(
+        _settings(retry_count=2), _SENTINEL_KEY, client_factory=factory,
+        http_client_factory=lambda **kwargs: httpx2.Client(transport=httpx2.MockTransport(handler), **kwargs),
+        retry_event_sink=events.append,
+    )
+    try:
+        with pytest.raises(ProviderError):
+            provider.send(_request())
+    finally:
+        for client in clients:
+            client.close()
+    assert len(attempts) == 3
+    assert [event["retry_number"] for event in events] == [1, 2]
+    assert [event["status_code"] for event in events] == [failure if isinstance(failure, int) else None] * 2
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-143")
+@pytest.mark.parametrize(("status", "code", "expected"), [
+    (400, "invalid_request_error", ProviderRequestError),
+    (401, "invalid_api_key", ProviderAuthenticationError),
+    (404, "model_not_found", UnsupportedModelError),
+])
+def test_nonretryable_http_failures_have_one_attempt(
+    status: int, code: str, expected: type[ProviderError]
+) -> None:
+    attempts = 0
+    clients: list[OpenAI] = []
+    events: list[RetryEvent] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        nonlocal attempts
+        attempts += 1
+        return httpx2.Response(status, request=request, json={"error": {"message": "failure", "code": code}})
+
+    def factory(**kwargs: object) -> object:
+        client = OpenAI(api_key=str(kwargs["api_key"]), max_retries=int(kwargs["max_retries"]),
+                        base_url="https://api.openai.test/v1/", http_client=kwargs["http_client"])  # type: ignore[arg-type]
+        clients.append(client)
+        return client
+
+    provider = OpenAIProvider(
+        _settings(retry_count=2), _SENTINEL_KEY, client_factory=factory,
+        http_client_factory=lambda **kwargs: httpx2.Client(transport=httpx2.MockTransport(handler), **kwargs),
+        retry_event_sink=events.append,
+    )
+    try:
+        with pytest.raises(expected):
+            provider.send(_request())
+    finally:
+        for client in clients:
+            client.close()
+    assert attempts == 1
+    assert events == []

@@ -623,30 +623,6 @@ fingerprint = "98bef4af41a3095e4f689b858231c0d4fe0e8c9db7b1f88193403202fb465977"
 missing = "partial"
 
 [[baseline]]
-id = "GAP-059"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-142"
-fingerprint = "09a90b2ac2d9f3f1fdf085d75c41a6673039ebdbf1c7ed817a5fb2e8a4ca320e"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-060"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-143"
-fingerprint = "29c3de6682800040905b38b2f4381c38aabda45ec174d980934b28709f1152e5"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-061"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-144"
-fingerprint = "f2b8ada59798db398707a17962eeca9216bf027eedf6ea8f85d4473acc12526b"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-062"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-145"
-fingerprint = "3176970528362b803d932ed78280baeb4ad9194904ad12c17aa37f149886f091"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-063"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-159"
 fingerprint = "02487c58b958685d48045f084a6aa459794316b7c79f263bb5e12778decc8238"
@@ -783,30 +759,6 @@ id = "GAP-058"
 owner = "Project owner"
 reason = "Sentinel-safe samples exist; all listed error categories are not checked across every visible/logged diagnostic boundary."
 close_when = "Add/review evidence for the missing cases: Inspect each error notification and logged diagnostic for concise output and absent sentinel credentials. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-059"
-owner = "Project owner"
-reason = "Transport and HTTP 500 retries are tested; HTTP 409, 429 and timeout retry behavior lack separate assertions."
-close_when = "Add/review evidence for the missing cases: Exercise connection failures, timeouts, HTTP 409, 429 and 5xx and observe bounded SDK retries. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-060"
-owner = "Project owner"
-reason = "HTTP 400 is observed to stop retries; authentication, unsupported model and all invalid-response/config cases lack explicit attempt counts."
-close_when = "Add/review evidence for the missing cases: Exercise every listed non-retryable category and assert no automatic retry. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-061"
-owner = "Project owner"
-reason = "Success/blocked/failure/retry events have assertions; timestamps and every applicable field on every path are not all asserted."
-close_when = "Add/review evidence for the missing cases: Inspect success, blocked, retried and failed events in the one configured file for all applicable required fields. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-062"
-owner = "Project owner"
-reason = "Keys and authorization are redacted in several paths; unrelated environment values lack a dedicated sentinel leakage check."
-close_when = "Add/review evidence for the missing cases: Log nested sentinel secrets, authorization headers and diagnostic failures; assert none leak. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-063"

@@ -152,6 +152,9 @@ class OpenAIProvider:
                 "provider_code": response.error.code,
                 "response_status": response.status,
                 "response_id": response.id,
+                "response_model": response.model,
+                "model_output": response.output_text,
+                "raw_response": response.model_dump(mode="json"),
             }
             raise translated
 

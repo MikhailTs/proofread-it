@@ -43,3 +43,7 @@ class ProviderResponseError(ProviderError):
 
 class MalformedResponseError(RuntimeError):
     """The model output did not match the required proofreading-result shape."""
+
+
+class EmptyResponseError(MalformedResponseError):
+    """The model returned no output to parse."""

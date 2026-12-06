@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from proofread_it.errors import MalformedResponseError
+from proofread_it.errors import EmptyResponseError, MalformedResponseError
 from proofread_it.requests.builder import PROOFREADING_RESULT_SCHEMA
 from proofread_it.responses.parser import ProofreadingResult, parse_response
 
@@ -43,6 +43,24 @@ def test_parses_populated_and_empty_correction_lists() -> None:
 def test_rejects_output_outside_the_canonical_shape(output_text: str) -> None:
     with pytest.raises(MalformedResponseError, match="malformed response"):
         parse_response(output_text)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-138")
+@pytest.mark.parametrize("output_text", ["", " \r\n\t"])
+def test_distinguishes_empty_output_from_malformed_json(output_text: str) -> None:
+    with pytest.raises(EmptyResponseError, match="empty response"):
+        parse_response(output_text)
+    with pytest.raises(MalformedResponseError, match="malformed response") as error:
+        parse_response("not-json")
+    assert not isinstance(error.value, EmptyResponseError)
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-113")
+@pytest.mark.parametrize("output", [None, 0, 1])
+def test_non_string_output_remains_a_malformed_response(output: object) -> None:
+    with pytest.raises(MalformedResponseError, match="malformed response") as error:
+        parse_response(output)  # type: ignore[arg-type]
+    assert not isinstance(error.value, EmptyResponseError)
 
 
 @pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-116")

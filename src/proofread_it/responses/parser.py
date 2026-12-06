@@ -3,7 +3,7 @@
 import json
 from dataclasses import dataclass
 
-from proofread_it.errors import MalformedResponseError
+from proofread_it.errors import EmptyResponseError, MalformedResponseError
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,6 +16,8 @@ class ProofreadingResult:
 
 def parse_response(output_text: str) -> ProofreadingResult:
     """Parse one strict JSON result without exposing partial or malformed output."""
+    if isinstance(output_text, str) and not output_text.strip():
+        raise EmptyResponseError("The model returned an empty response.")
     try:
         payload: object = json.loads(output_text)
     except (TypeError, json.JSONDecodeError) as error:

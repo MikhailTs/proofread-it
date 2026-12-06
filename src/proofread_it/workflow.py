@@ -73,6 +73,14 @@ def run_workflow(
         error_detail: dict[str, object] = {"type": type(error).__name__, "detail": str(error)}
         if isinstance(error, ProviderError) and error.diagnostics:
             error_detail["diagnostics"] = error.diagnostics
+            if "raw_response" in error.diagnostics:
+                event["raw_response"] = error.diagnostics["raw_response"]
+                event["model_output"] = error.diagnostics.get("model_output")
+                event["api"] = {
+                    "response_id": error.diagnostics.get("response_id"),
+                    "model": error.diagnostics.get("response_model"),
+                    "status": error.diagnostics.get("response_status"),
+                }
         event["error"] = error_detail
         log_event(settings.logging.path, event, sensitive_values=sensitive_values)
         raise
