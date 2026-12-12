@@ -491,45 +491,9 @@ steps = ["Record HEAD and the input fingerprint from the generated traceability 
 expected = "Review automated and manual coverage for observation, clipboard, hotkeys and concurrency separately."
 
 [[baseline]]
-id = "GAP-003"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-011"
-fingerprint = "f463ae460dfc02eb8879547b66e56f0570a4f284a33c0e2f3554ed3c99a6f790"
-missing = "auto"
-
-[[baseline]]
-id = "GAP-004"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-012"
-fingerprint = "e6a13a1bf0ab343166636e9a53ee4e535bac4146d99c7b3d36d18ed1f475d451"
-missing = "auto"
-
-[[baseline]]
-id = "GAP-023"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-059"
-fingerprint = "a1641c191a22fb33f3cb5567fe6711176c79eb108a8bfc3f85513c4c1e5bcd0f"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-024"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-061"
-fingerprint = "1b61ef4d43b0a0bec325186d83100a60bb9460caf2a3f2effff02bd15b0144d2"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-031"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-072"
-fingerprint = "a00afef8217488407e1f1cd559b86c0239a2b0a870e3bdc6739dfae55b64d464"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-032"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-073"
 fingerprint = "c03c025997506c5ee0835e57806889e2c5b2b28ef6f0e25e29ec29cdfea2a9ae"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-034"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-090"
-fingerprint = "7576a459bcee6fcac840766a10a55cd3a6789e2c57337c52d3ef0a9595ed9b00"
 missing = "partial"
 
 [[baseline]]
@@ -544,131 +508,11 @@ requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-118"
 fingerprint = "6da8f5e9cb33e5ebdbb06743278ad8e3386b94a5a7d111b992e7134d1fd4f7b9"
 missing = "partial"
 
-[[baseline]]
-id = "GAP-045"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-120"
-fingerprint = "f8860086508dc3e5c904052375ce93240708b75c815334b90c284c5d481860d8"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-046"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-122"
-fingerprint = "31b7cd6d4368902e35a9e92c54aab85eaeaa58211140be2b8591b13a295b2317"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-047"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-123"
-fingerprint = "14618f96b593e201bd6f3913a8c02ff66593fc76ff77570a0ebc4c29634ba9e7"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-048"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-124"
-fingerprint = "625a856c5a86d0176300ef636a540a95996873bf3806a8f42dd69805e15b738b"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-049"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-125"
-fingerprint = "b613fe48bbf24d4af632787ee6a5429ef7223fb8ebddad93e240ea4b82735b40"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-050"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-126"
-fingerprint = "aebf4a1e3ff301927aa96c547495e60376026aa102b197142d11286781669635"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-051"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-128"
-fingerprint = "d7b3f5baa95a3c4198fe747b2927a182ca6c06b2dc44f730c239747cb04db00e"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-053"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-130"
-fingerprint = "da745621206bbcfbbb42675ba118ae86374eff0c24dc7fe234f648fbf394c47a"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-054"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-132"
-fingerprint = "2daf36bcb383c86da997b29a3e540e2c0223ef0338fe325d31ad1c11a5c02c43"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-055"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-135"
-fingerprint = "97d3bf022195c3e85207ed19a761a5868e045cc4b119d9c45bb96565cbaf9c7d"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-056"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-136"
-fingerprint = "e69850547f27db242df258bf36d29e00c2485993801ff32c97e4528d8014434a"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-057"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-138"
-fingerprint = "a180751b8ef88a6b2792260ed0b164c50d50f7d43539f04356830cb5e0eca02a"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-058"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-139"
-fingerprint = "98bef4af41a3095e4f689b858231c0d4fe0e8c9db7b1f88193403202fb465977"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-063"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-159"
-fingerprint = "02487c58b958685d48045f084a6aa459794316b7c79f263bb5e12778decc8238"
-missing = "partial"
-
-[[gaps]]
-id = "GAP-003"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Launch directly and through an external host script using #Include. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-004"
-owner = "Project owner"
-reason = "No existing test assertion was found that establishes this verification criterion."
-close_when = "Add/review evidence for the missing cases: Exercise both hotkeys, capture, exclusions, notification and clipboard actions in both entry modes. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-023"
-owner = "Project owner"
-reason = "Parent/wrapper sentinel and static AHK checks exist; the included-host path is not dynamically exercised for key exposure."
-close_when = "Add/review evidence for the missing cases: Use sentinel sources and inspect AHK, included hosts, PowerShell and uv parents for absent credential access/transport. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-024"
-owner = "Project owner"
-reason = "Several forbidden destinations are checked, but repository/configuration scanning and every parent transport path are not complete."
-close_when = "Add/review evidence for the missing cases: Inspect configuration, logical requests, environment, arguments, output and logs for a sentinel key and authorization material. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-031"
-owner = "Project owner"
-reason = "Selected sentinel destinations are covered; complete lifetime and every diagnostic path are not automatically established."
-close_when = "Add/review evidence for the missing cases: Inspect the Python resolver/provider lifetime and sentinel redaction at every forbidden destination. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
 [[gaps]]
 id = "GAP-032"
 owner = "Project owner"
 reason = "Set/remove and sentinel output checks exist; replacing an existing target and rejecting a command-line secret need dedicated cases."
 close_when = "Add/review evidence for the missing cases: Set, replace and remove a temporary target; verify input is hidden and no secret is accepted on the command line. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-034"
-owner = "Project owner"
-reason = "CLI blocked text is asserted; the actual desktop notification is manual evidence, not established by static AHK inspection."
-close_when = "Add/review evidence for the missing cases: Trigger each exclusion kind and observe a concise blocked-action notification. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-039"
@@ -681,90 +525,6 @@ id = "GAP-044"
 owner = "Project owner"
 reason = "Usable examples are parsed; semantic completeness and unchanged correct input require manual acceptance."
 close_when = "Add/review evidence for the missing cases: Accept usable text, reject wrong types/empty text, and manually check unchanged correct input stays complete. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-045"
-owner = "Project owner"
-reason = "Parser rejection and static success-only clipboard writes are separate; an end-to-end malformed-response clipboard sentinel test is missing."
-close_when = "Add/review evidence for the missing cases: Feed missing fields, wrong types, malformed data and empty final_text; verify an error and unchanged clipboard. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-046"
-owner = "Project owner"
-reason = "Text capture has a dynamic wrapper check; representative non-text restoration remains manual."
-close_when = "Add/review evidence for the missing cases: Exercise standard copy with a sentinel clipboard and verify bounded waiting plus usable-text delivery. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-047"
-owner = "Project owner"
-reason = "The wrapper checks delayed copy/static clearing; every no-copy/stale timing branch lacks a dedicated dynamic case."
-close_when = "Add/review evidence for the missing cases: Delay or prevent standard copy; verify stale clipboard contents are never sent as selected text. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-048"
-owner = "Project owner"
-reason = "CLI empty selections are exercised; unavailable selection notification in real applications is manual."
-close_when = "Add/review evidence for the missing cases: Invoke with empty/unavailable selection; verify zero API calls and a concise selection error. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-049"
-owner = "Project owner"
-reason = "Static restoration and text capture paths exist; non-text clipboard formats require manual evidence."
-close_when = "Add/review evidence for the missing cases: Capture text and representative non-text clipboard content; verify restoration after show_full. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-050"
-owner = "Project owner"
-reason = "Unicode final copy is automated; full user action paths in all applications require manual acceptance."
-close_when = "Add/review evidence for the missing cases: Invoke copy_final and verify final_text remains on the clipboard after completion. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-051"
-owner = "Project owner"
-reason = "CLI/wrapper/source checks and static bindings are covered; actual explicit-profile routing through both AHK entry modes is manual."
-close_when = "Add/review evidence for the missing cases: Exercise AHK, wrapper, backend and source-check entry points with omitted and explicit profiles. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-053"
-owner = "Project owner"
-reason = "Renderer arguments are asserted; visibility, readability and completeness in an actual window require manual evidence."
-close_when = "Add/review evidence for the missing cases: Invoke show_full and inspect both complete fields. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-054"
-owner = "Project owner"
-reason = "Binding source is asserted; actual hotkey activation is not established by that assertion."
-close_when = "Add/review evidence for the missing cases: Inspect and exercise both shipped bindings for their specified actions. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-055"
-owner = "Project owner"
-reason = "Lock exclusion is tested; holding a provider request open while invoking both real hotkeys needs the manual concurrency scenario."
-close_when = "Add/review evidence for the missing cases: Hold a fake request open and verify another cannot enter the provider. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-056"
-owner = "Project owner"
-reason = "Static ordering and backend rejection exist; actual notifications and clipboard non-mutation require manual observation."
-close_when = "Add/review evidence for the missing cases: Press both hotkeys while a request is active; verify no new observation/capture/clipboard mutation and a concise notification. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-057"
-owner = "Project owner"
-reason = "SDK categories and preflight errors have cases; empty provider output and all end-user notification paths are not exhausted."
-close_when = "Add/review evidence for the missing cases: Exercise each listed failure category and verify its mapped error and visible failure behavior. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-058"
-owner = "Project owner"
-reason = "Sentinel-safe samples exist; all listed error categories are not checked across every visible/logged diagnostic boundary."
-close_when = "Add/review evidence for the missing cases: Inspect each error notification and logged diagnostic for concise output and absent sentinel credentials. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-063"
-owner = "Project owner"
-reason = "Fake-provider and renderer boundaries are covered separately; every clipboard/UI consumer rejecting raw provider data is not tested."
-close_when = "Add/review evidence for the missing cases: Inject a fake provider and verify UI/clipboard receive normalized results. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[manual_results]]
 id = "MR-20261128-001"

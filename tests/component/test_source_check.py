@@ -40,6 +40,7 @@ def _write_settings(path: Path) -> None:
     "spec://proofreader/DESKTOP-ASSISTANT#PR-090",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-093",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-146",
+    "spec://proofreader/DESKTOP-ASSISTANT#PR-128",
 )
 @pytest.mark.parametrize(
     ("requested_profile", "expected_profile"),

@@ -1,6 +1,8 @@
 """Tests for the automation-to-backend CLI contract."""
 
 import json
+import sys
+import weakref
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -158,6 +160,40 @@ def test_cli_sends_captured_text_and_shows_the_validated_result(
     assert event["raw_response"] == {"id": "resp_cli", "status": "completed"}
     assert event["retry_events"] == []
     assert _SENTINEL_KEY not in (tmp_path / "events.jsonl").read_text(encoding="utf-8")
+
+
+@pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-072")
+def test_show_full_releases_provider_and_key_before_opening_window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings_path = _write_config(tmp_path)
+    monkeypatch.setenv("PROOFREAD_IT_SOURCE_TEXT", "She go to the library.")
+    monkeypatch.setattr("proofread_it.cli.resolve_api_key", lambda _settings: _SENTINEL_KEY)
+    providers: list[weakref.ReferenceType[_FakeProvider]] = []
+    displayed: list[dict[str, object]] = []
+
+    class CyclicProvider(_FakeProvider):
+        def __init__(self, key: str) -> None:
+            super().__init__()
+            self.key = key
+            self.cycle = self
+
+    def make_provider(_settings: object, api_key: str, **_kwargs: object) -> CyclicProvider:
+        provider = CyclicProvider(api_key)
+        providers.append(weakref.ref(provider))
+        return provider
+
+    def observe_window(**result: object) -> None:
+        assert len(providers) == 1
+        assert providers[0]() is None
+        assert all(value != _SENTINEL_KEY for value in sys._getframe(1).f_locals.values())
+        displayed.append(result)
+
+    monkeypatch.setattr("proofread_it.cli.OpenAIProvider", make_provider)
+    monkeypatch.setattr("proofread_it.cli.show_result", observe_window)
+
+    assert main(["--settings", str(settings_path), "--action", "show_full"]) == 0
+    assert displayed == [{"explanations": ("Fix agreement.",), "final_text": "She goes to the library."}]
 
 
 @pytest.mark.spec(

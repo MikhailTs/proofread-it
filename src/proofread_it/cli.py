@@ -1,6 +1,7 @@
 """Automation-to-backend command-line boundary."""
 
 import argparse
+import gc
 import os
 import sys
 from collections.abc import Sequence
@@ -90,6 +91,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
 
             if options.action == "show_full":
+                # The SDK's HTTP hooks can form a reference cycle with the provider.
+                # Release request credentials before the potentially long-lived window.
+                api_key = None
+                del provider
+                gc.collect()
                 show_result(explanations=result.corrections, final_text=result.final_text)
             else:
                 sys.stdout.buffer.write(result.final_text.encode("utf-8"))
