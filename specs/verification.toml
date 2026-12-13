@@ -491,12 +491,6 @@ steps = ["Record HEAD and the input fingerprint from the generated traceability 
 expected = "Review automated and manual coverage for observation, clipboard, hotkeys and concurrency separately."
 
 [[baseline]]
-id = "GAP-032"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-073"
-fingerprint = "c03c025997506c5ee0835e57806889e2c5b2b28ef6f0e25e29ec29cdfea2a9ae"
-missing = "partial"
-
-[[baseline]]
 id = "GAP-039"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-103"
 fingerprint = "cdf7b22495768ef1e30a55faf3b5091df8491d644563f4c79a9e6d51029610df"
@@ -507,12 +501,6 @@ id = "GAP-044"
 requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-118"
 fingerprint = "6da8f5e9cb33e5ebdbb06743278ad8e3386b94a5a7d111b992e7134d1fd4f7b9"
 missing = "partial"
-
-[[gaps]]
-id = "GAP-032"
-owner = "Project owner"
-reason = "Set/remove and sentinel output checks exist; replacing an existing target and rejecting a command-line secret need dedicated cases."
-close_when = "Add/review evidence for the missing cases: Set, replace and remove a temporary target; verify input is hidden and no secret is accepted on the command line. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
 
 [[gaps]]
 id = "GAP-039"
