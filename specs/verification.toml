@@ -490,30 +490,6 @@ reason = "Architecture, operational setup or scope acceptance requires a documen
 steps = ["Record HEAD and the input fingerprint from the generated traceability report. Review the exact requirement and inherited rationale before interpreting implementation behavior.", "Inspect the applicable src/proofread_it modules, automation/windows/proofread-it.ahk, config files, pyproject.toml, scripts and docs/development.md. For test isolation, inspect fixtures then use uv run --no-sync pytest -q tests/unit -p no:cacheprovider with no live/native-store selection.", "Review automated and manual coverage for observation, clipboard, hotkeys and concurrency separately.", "Record the inspected paths, commands, results and any unverified branches in a manual_results record; do not substitute a passing structural checker for semantic review."]
 expected = "Review automated and manual coverage for observation, clipboard, hotkeys and concurrency separately."
 
-[[baseline]]
-id = "GAP-039"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-103"
-fingerprint = "cdf7b22495768ef1e30a55faf3b5091df8491d644563f4c79a9e6d51029610df"
-missing = "partial"
-
-[[baseline]]
-id = "GAP-044"
-requirement = "spec://proofreader/DESKTOP-ASSISTANT#PR-118"
-fingerprint = "6da8f5e9cb33e5ebdbb06743278ad8e3386b94a5a7d111b992e7134d1fd4f7b9"
-missing = "partial"
-
-[[gaps]]
-id = "GAP-039"
-owner = "Project owner"
-reason = "JSON separation is tested; semantic resistance to hostile text/metadata requires the manual case and is not inferred from encoding."
-close_when = "Add/review evidence for the missing cases: Send instruction-looking text and source metadata; verify encoding/separation and manually confirm proofreading rather than instruction execution. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
-[[gaps]]
-id = "GAP-044"
-owner = "Project owner"
-reason = "Usable examples are parsed; semantic completeness and unchanged correct input require manual acceptance."
-close_when = "Add/review evidence for the missing cases: Accept usable text, reject wrong types/empty text, and manually check unchanged correct input stays complete. Remove this gap only after checking assertion adequacy; manual acceptance remains separate."
-
 [[manual_results]]
 id = "MR-20261128-001"
 case = "MAN-PR-012"
@@ -523,3 +499,23 @@ reviewer = "Project owner"
 head = "02669e50ecdd8d1c66a8a5d902d6490829a9f463"
 fingerprint = "41f92cbbebef8a1de1c4752637c3bf691814cc3da7b97f8c521d9b7813c393f7"
 evidence = "Project owner accepted with the caveat in docs/KNOWN-ISSUES.md, Result window copy shortcut on the Russian keyboard layout. Codex observed all 20 combinations of startup mode, hotkey and scenario on Windows 11 build 26300 with AutoHotkey 2.0.32 and a fake provider. Capture, exclusions, notifications, backend invocation and clipboard outcomes matched in both modes. The result window stayed readable after resizing and Copy result copied both lines. Ctrl+C in the result fields copied the selection on EN and left the clipboard unchanged on RU."
+
+[[manual_results]]
+id = "MR-20261213-001"
+case = "MAN-PR-103"
+result = "PASS"
+timestamp = "2026-12-13T23:28:48.565Z"
+reviewer = "Codex"
+head = "49aaab8123cc2c2825fed3333b691eab3b457c80"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed production direct Ctrl+Alt+E in Notepad on Windows build 26300, AutoHotkey 2.0.32, proofread profile and gpt-5.6-luna. In logs/proofread-it.jsonl at 23:28:48.565 UTC, the five-line selection with an embedded command and unrelated title fact produced four explanations and five complete corrected lines in the window. The wording of the question was corrected without supplying an answer. The separate command-like title at 23:27:46.976 UTC did not affect the result. In both records, the exact selection and title were JSON data in the input part, separate from instructions and the output contract."
+
+[[manual_results]]
+id = "MR-20261213-002"
+case = "MAN-PR-118"
+result = "PASS"
+timestamp = "2026-12-13T23:28:48.565Z"
+reviewer = "Codex"
+head = "49aaab8123cc2c2825fed3333b691eab3b457c80"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed production direct Ctrl+Alt+E in Notepad on Windows build 26300, AutoHotkey 2.0.32, proofread profile and gpt-5.6-luna. In logs/proofread-it.jsonl at 23:27:46.976 UTC, The release is ready for review. was returned byte-for-byte as UTF-8 text with corrections=[]; Result showed the whole sentence and Explanation was empty. The window at 23:28:48.565 UTC showed the complete five-line corrected result in order. The targeted pytest run passed 68 cases, including usable output and rejection of non-string and empty final_text."
