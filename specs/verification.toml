@@ -519,3 +519,153 @@ reviewer = "Codex"
 head = "49aaab8123cc2c2825fed3333b691eab3b457c80"
 fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
 evidence = "Observed production direct Ctrl+Alt+E in Notepad on Windows build 26300, AutoHotkey 2.0.32, proofread profile and gpt-5.6-luna. In logs/proofread-it.jsonl at 23:27:46.976 UTC, The release is ready for review. was returned byte-for-byte as UTF-8 text with corrections=[]; Result showed the whole sentence and Explanation was empty. The window at 23:28:48.565 UTC showed the complete five-line corrected result in order. The targeted pytest run passed 68 cases, including usable output and rejection of non-string and empty final_text."
+
+[[manual_results]]
+id = "MR-20261214-001"
+case = "MAN-PR-011"
+result = "PASS"
+timestamp = "2026-12-14T00:04:51.818Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed direct production launch and a separate external #Include host in Notepad on Windows build 26300 with AutoHotkey 2.0.32. Both produced real show_full and copy_final results under profile proofread from this checkout. Verified startup wrappers and both hotkey registrations. The unit run passed 323 cases. Closed the temporary host and restored direct startup. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-002"
+case = "MAN-PR-012"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Notepad exercised both entry modes and both hotkeys with successful capture, result, and copy_final, plus no-selection and title exclusion observations in both modes. Copy result copied the full text; synthetic Ctrl+C from the result did not change the sentinel and the layout was not established. The equivalence matrix and current keyboard caveat remain incomplete after Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-003"
+case = "MAN-PR-073"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Production manage-credential.ps1 in a PTY set and replaced two synthetic values on one temporary target with no echo. Production reads matched, Remove completed and subsequent read reported not found. Invalid argument returned exit 2 without printing the sentinel. Legacy file ACL metadata only was inspected outside checkout, and temporary configuration was removed. The Windows Credential Manager UI step remains unperformed. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-004"
+case = "MAN-PR-090"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Notepad title exclusion matched window_title_word=password for both direct hotkeys and included copy_final; the notifications and invocation_blocked records identify the rule and have no source text, request or API data. Process-name exclusion and the broader app matrix were not observed on this HEAD before Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-005"
+case = "MAN-PR-103"
+result = "PASS"
+timestamp = "2026-12-13T23:57:04.816Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed show_full in production direct Notepad on Windows build 26300, AHK 2.0.32, profile proofread, model gpt-5.6-luna. Five complete corrected lines and five explanations in the result window at 23:57:04.816 UTC. The command-like selection was proofread without answering the question. A separate command-like window title did not affect the unchanged sentence at 23:59:16.059 UTC. The exact selections and titles were encoded separately from instructions and the output contract in both application log records. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-006"
+case = "MAN-PR-118"
+result = "PASS"
+timestamp = "2026-12-13T23:59:16.059Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Production direct Notepad show_full returned The release is ready for review. exactly with an empty corrections list and an empty Explanation field. The multiline example displayed all five corrected lines in order; the Unicode #Include result also displayed both complete lines. The current-basis unit run passed 323 tests including the wrong-type and empty final_text rejections. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-007"
+case = "MAN-PR-122"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed standard capture with a text sentinel and exact multiline Unicode delivery in Notepad through #Include; normal source selection also succeeded through the direct route. The bounded timeout and other applications were not manually observed before Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-008"
+case = "MAN-PR-124"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "With selection cleared in Notepad, both direct hotkeys and the included show_full showed No selected text was detected. Each produced one selection error record with no source text, logical request or API data. The included copy_final and remaining app branches were not run before Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-009"
+case = "MAN-PR-125"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The configured text clipboard sentinel survived show_full before any Copy result or guard restoration in Notepad in both direct and included modes. Both independent guards restored the original clipboard during cleanup. Non-text clipboard and other-app branches remain open after Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-010"
+case = "MAN-PR-126"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "After successful copy_final in Notepad, the actual clipboard exactly matched the direct one-line result and the included multiline Unicode final_text with CRLF. This was checked before clipboard guard restoration. Other application branches were not run before Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-011"
+case = "MAN-PR-130"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Both fields were visually inspected for successful Notepad show_full calls in both entry modes. The direct unchanged result stayed readable after maximize. Other app window branches were not run before Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-012"
+case = "MAN-PR-136"
+result = "BLOCKED"
+timestamp = "2026-12-14T00:09:42Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Both hotkeys were attempted in Notepad while the original result remained open in both modes. The in-progress tooltip was directly observed for direct show_full and included copy_final. The original remained open and no duplicate completion appeared in the journal. Deliberate failure recovery and remaining required app cases were not observed on this basis before Windows Computer Use stopped at Firefox. Evidence: %TEMP%/proofread-manual-remaining-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-013"
+case = "MAN-PR-120"
+result = "PASS"
+timestamp = "2026-12-14T01:38:10.433Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed four isolated malformed provider responses via show_full (missing final_text, numeric final_text, invalid JSON and empty final_text); also checked empty final_text via the external #Include copy_final route. For all five, the real AHK alert reported The model returned a malformed response., the parser logged MalformedResponseError and no normalized result, and the exact clipboard sentinel remained after Invoke returned. Production profile in an isolated test setup with a synthetic provider. The current-basis response-parser unit run passed 25 tests. Evidence: %TEMP%/proofread-man120-123-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-014"
+case = "MAN-PR-123"
+result = "BLOCKED"
+timestamp = "2026-12-14T01:46:03.940Z"
+reviewer = "Codex"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed pending copy in a controlled editor with suppressed Ctrl+C and in Telegram with a native clipboard interlock held during actual Ctrl+C. Four combinations of hotkeys and entry modes passed in each app. The selection was nonempty, original sentinel remained after Invoke returned, visible selection error was shown, and no CLI/resolver/provider or API request ran. Telegram draft was restored to empty without sending. Discord did not expose a targetable window in two launch attempts; Firefox branch remains unperformed after the earlier URL-policy limit. Evidence: %TEMP%/proofread-man120-123-43d8cd3/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-015"
+case = "MAN-PR-123"
+result = "PASS"
+timestamp = "2026-12-14T15:11:40Z"
+reviewer = "User (Discord and Firefox); Codex (controlled editor and Telegram)"
+head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The user confirmed in gaps-monitor on 2026-12-14 that the remaining Discord and Firefox branches were carried out manually and worked. The confirmation is the evidence for those application branches. MR-20261214-014 contains the eight documented passes covering both hotkeys and modes in the controlled editor and Telegram. The user report did not include an individual transcript or application versions for Discord and Firefox."
