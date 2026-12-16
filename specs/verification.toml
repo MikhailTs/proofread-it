@@ -669,3 +669,323 @@ reviewer = "User (Discord and Firefox); Codex (controlled editor and Telegram)"
 head = "43d8cd3ae1a216951d1657029a894a1a7e5925be"
 fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
 evidence = "The user confirmed in gaps-monitor on 2026-12-14 that the remaining Discord and Firefox branches were carried out manually and worked. The confirmation is the evidence for those application branches. MR-20261214-014 contains the eight documented passes covering both hotkeys and modes in the controlled editor and Telegram. The user report did not include an individual transcript or application versions for Discord and Firefox."
+
+[[manual_results]]
+id = "MR-20261214-016"
+case = "MAN-PR-011"
+result = "PASS"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Verified the real AHK entry copied to the isolated test project running directly and via an external #Include host with unchanged shipped profiles and fixture provider, on Windows build 26300 and AutoHotkey 2.0.32. In the same generic editor both modes executed show_full and copy_final. The current unit run passed all 323 selected tests. Production direct mode restored after the test. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-017"
+case = "MAN-PR-012"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Both hotkeys, capture and clipboard actions worked in direct and external #Include in the same generic editor. The corresponding exclusion and no-selection alerts were observed in Discord, and successful clipboard and result actions also worked in Telegram. Under #Include and with visible selections in Explanation and Result, synthetic Ctrl+C left the existing marker unchanged in both fields. Copy result copied the complete text; active layout was not established. Shortcut equivalence needs a confirmed layout and remaining manual checks. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-018"
+case = "MAN-PR-090"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "With a selected synthetic query in Discord, direct copy_final reported process_name=Discord.exe and included show_full reported window_title_word=Discord. Included show_full in Telegram reported process_name=Telegram.exe. Every event was invocation_blocked with only source-check, no capture, source text, API or provider call, and the sentinel remained. Remaining app and mode branches were not performed. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-019"
+case = "MAN-PR-122"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Generic editor and Telegram delivered the exact multiline Unicode input in successful direct or included desktop calls with measured clipboard capture at 0–63 ms. In the controlled editor a real attempted Ctrl+C was suppressed; ClipWait plus capture finished after 1031 ms and the sentinel and no-API outcome were verified. Discord without selection returned after 1031 ms and 1047 ms. Full app coverage remains open. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-020"
+case = "MAN-PR-124"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "In Discord with an empty quick-search input and no selection, direct show_full and included copy_final showed No selected text was detected., with only source-check and invocation-failure, zero API calls and exact marker preservation. The controlled editor also refused an unavailable selection. Other applicable app and mode combinations remain open. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-021"
+case = "MAN-PR-125"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Native readback confirmed the one-pixel CF_DIB header and pixel bytes after show_full returned in the direct generic editor and included Telegram cases. A separate included generic show_full restored the exact text sentinel after return, and the shortcut case preserved it until the Copy result button was used. Remaining application and mode combinations were not observed. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-022"
+case = "MAN-PR-126"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The clipboard after copy_final contained the exact complete multiline final_text with Windows line endings in the direct generic editor, included Telegram and included generic editor after an intentional provider failure. These checks ran before restoring the user clipboard. Other app and mode branches remain open. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-023"
+case = "MAN-PR-130"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Visually inspected real Explanation and Result panes after desktop show_full for the direct generic editor and external #Include in the generic editor and Telegram. Both explanations and both corrected Unicode lines were visible. Remaining application and mode combinations were not observed. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-024"
+case = "MAN-PR-136"
+result = "BLOCKED"
+timestamp = "2026-12-14T17:20:05Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "While the local provider was held before delivering a response, both hotkeys were retried in the direct generic editor, the included Telegram session and a separate included generic-editor case that ended in a controlled provider failure. In all six duplicate invocations the clipboard sequence, dispatch, capture and provider counts were unchanged. The in-progress tooltip was visible for direct show_full and included copy_final in the isolated editor. Subsequent included copy_final succeeded after the intentional failure. Full app and notification matrix remains open. Evidence: %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-025"
+case = "MAN-PR-012"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Additional controlled desktop outcomes were discord / direct / copy_final, discord / direct / show_full, discord / direct / copy_final, discord / direct / show_full, discord / included / show_full, telegram / direct / copy_final, telegram / direct / show_full, telegram / direct / show_full, telegram / direct / copy_final, telegram / included / copy_final, telegram / included / show_full, telegram / included / show_full, telegram / included / copy_final, discord / included / copy_final, discord / included / show_full, discord / included / copy_final, discord / included / show_full, telegram / direct / copy_final, telegram / direct / show_full, telegram / direct / show_full. Full manual acceptance remains open. Refer to the evidence for unverified branches. Keyboard layout-specific result-window Copy was outside these observations. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-026"
+case = "MAN-PR-090"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "New checked exclusion notifications with no capture, provider call or clipboard change covered discord / direct / show_full, telegram / direct / copy_final, telegram / included / copy_final, discord / included / copy_final, telegram / direct / show_full. Full manual acceptance remains open. Refer to the evidence for unverified branches. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-027"
+case = "MAN-PR-122"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Exact synthetic source reached the isolated CLI with measured captures of discord direct copy_final 78 ms, discord direct show_full 16 ms, discord included show_full 78 ms, telegram direct show_full 47 ms, telegram included show_full 31 ms, discord included copy_final 218 ms, discord included show_full 32 ms, telegram direct copy_final 281 ms, telegram direct show_full 31 ms. Full manual acceptance remains open. Refer to the evidence for unverified branches. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-028"
+case = "MAN-PR-124"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "New verified empty-input invocations covered discord / direct / copy_final, telegram / direct / copy_final, telegram / direct / show_full, telegram / included / copy_final, telegram / included / show_full, discord / included / show_full. Exact notification and marker, zero provider or API. Full manual acceptance remains open. Refer to the evidence for unverified branches. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-029"
+case = "MAN-PR-125"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "New native CF_DIB plus CF_UNICODETEXT byte/content checks after show_full returned covered discord / direct / show_full, discord / included / show_full, telegram / direct / show_full, telegram / included / show_full, discord / included / show_full, telegram / direct / show_full. Full manual acceptance remains open. Refer to the evidence for unverified branches. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-030"
+case = "MAN-PR-126"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "New exact final_text clipboard checks after copy_final returned covered discord / direct / copy_final, discord / included / copy_final, telegram / direct / copy_final. Full manual acceptance remains open. Refer to the evidence for unverified branches. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-031"
+case = "MAN-PR-130"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "New observed complete Explanation and Result values were observed in discord / direct / show_full, discord / included / show_full, telegram / direct / show_full, telegram / included / show_full, discord / included / show_full, telegram / direct / show_full. Discord used one synthetic line and Telegram used two. Full manual acceptance remains open. Refer to the evidence for unverified branches. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-032"
+case = "MAN-PR-136"
+result = "BLOCKED"
+timestamp = "2026-12-14T22:00:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "8 new duplicate-hotkey probes while the fixture provider was held. Each successful probe recorded a visible native tooltip and unchanged clipboard sequence and dispatch/capture counts. Full manual acceptance remains open. Refer to the evidence for unverified branches. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-033"
+case = "MAN-PR-012"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. Direct and external #Include evidence covers both hotkeys, capture, exclusions, notifications and clipboard actions. The project owner's known caveat for Ctrl+C in the result-window fields with the Russian keyboard layout is reconfirmed. See docs/KNOWN-ISSUES.md and the earlier accepted result MR-20261128-001. Combined with MR-20261214-025 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-034"
+case = "MAN-PR-090"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. The controlled Discord and Telegram tests observed both exclusion types and the visible notification, with no capture or provider call and the clipboard preserved. Combined with MR-20261214-026 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-035"
+case = "MAN-PR-122"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. Controlled captures delivered the intended text. Generic-editor and no-selection observations also exercised the bounded timeout. Combined with MR-20261214-027 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-036"
+case = "MAN-PR-124"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. The controlled desktop checks confirmed the selection error and unchanged clipboard, with no API call. Combined with MR-20261214-028 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-037"
+case = "MAN-PR-125"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. The controlled show_full checks confirmed text and CF_DIB restoration. Generic-editor readback adds a separate text and non-text check. Combined with MR-20261214-029 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-038"
+case = "MAN-PR-126"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. The controlled copy_final tests confirmed exact final_text in the clipboard after the invocation returned. Combined with MR-20261214-030 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-039"
+case = "MAN-PR-130"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. Desktop observations confirmed the complete Explanation and Result fields. Combined with MR-20261214-031 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261214-040"
+case = "MAN-PR-136"
+result = "PASS"
+timestamp = "2026-12-14T22:18:08Z"
+reviewer = "Codex (Firefox confirmation by Project owner)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed in the Stage 5 project thread on 2026-12-14 that the remaining Firefox scenarios passed manually. Held-provider probes confirmed rejection of both repeated hotkeys with a visible in-progress notification and unchanged clipboard, capture and dispatch counts. Combined with MR-20261214-032 and the same-basis generic-editor observations. Firefox evidence is the owner's confirmation in the thread. Evidence: %TEMP%/proofread-stage5-discord-telegram-844e745/observations.json and %TEMP%/proofread-stage5-844e745-branches/observations.json."
+
+[[manual_results]]
+id = "MR-20261215-001"
+case = "MAN-PR-073"
+result = "BLOCKED"
+timestamp = "2026-12-14T23:09:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed the production Set and replacement Set with hidden synthetic input in a Windows PTY, verified each value through the configured resolver, ran Remove, and verified absence. A synthetic prohibited CLI argument exited 2 without echo. Native temporary credential test passed. Legacy-file ACL and Git metadata were inspected with no file content read. Creation in the Windows Credential Manager GUI still needs the project owner's action for the separate temporary target. Evidence in %TEMP%/proofread-stale-rerun-844e745-e5c1e115/observations.json."
+
+[[manual_results]]
+id = "MR-20261215-002"
+case = "MAN-PR-103"
+result = "PASS"
+timestamp = "2026-12-14T23:09:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Two fresh production Notepad show_full invocations on gpt-5.6-luna. Both requests had separate instructions, output contract and JSON input. The instruction-like window title stayed in source metadata and did not alter the correct sentence. The injected question in the five-line selection was proofread and was not answered. Observed both windows and verified the original clipboard sentinel. Evidence in %TEMP%/proofread-stale-rerun-844e745-e5c1e115/observations.json."
+
+[[manual_results]]
+id = "MR-20261215-003"
+case = "MAN-PR-118"
+result = "PASS"
+timestamp = "2026-12-14T23:09:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Observed the complete unchanged sentence with empty Explanation and corrections=[] in production show_full, followed by all five corrected lines in the multiline Result. No output was omitted. The offline run included 25 parser cases with wrong-type and empty-result rejection. Evidence in %TEMP%/proofread-stale-rerun-844e745-e5c1e115/observations.json."
+
+[[manual_results]]
+id = "MR-20261215-004"
+case = "MAN-PR-120"
+result = "PASS"
+timestamp = "2026-12-14T23:09:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Sixteen actual Windows invocations covered missing fields, wrong types, invalid JSON and empty final_text with both hotkeys and both entry modes. Also directly observed the exact malformed-response notification for numeric final_text in a separate desktop invocation. The selection reached the isolated backend, the parser rejected the result, no normalized output was emitted and the exact clipboard sentinel remained. Evidence in %TEMP%/proofread-stale-rerun-844e745-e5c1e115/observations.json."
+
+[[manual_results]]
+id = "MR-20261215-005"
+case = "MAN-PR-123"
+result = "BLOCKED"
+timestamp = "2026-12-14T23:09:34Z"
+reviewer = "Codex"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "Four controlled-editor Windows tests passed with both hotkeys and entry modes. An isolated native clipboard interlock delayed the actual copy command in 4 Telegram and 4 Discord invocations. The clipboard sequence stayed unchanged during the copy attempt. After each observed invocation the exact sentinel remained, the selection error displayed and no backend call or API request ran. Firefox was deferred by the project owner for this run. Evidence in %TEMP%/proofread-stale-rerun-844e745-e5c1e115/observations.json."
+
+[[manual_results]]
+id = "MR-20261216-001"
+case = "MAN-PR-123"
+result = "PASS"
+timestamp = "2026-12-15T23:40:42Z"
+reviewer = "Project owner (Firefox) and Codex (editor, Telegram, Discord)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "On 2026-12-16 (Europe/Budapest), the project owner reported in the Stage 5 thread that the remaining Firefox scenarios were checked manually and asked to mark them. This confirmation supplies the Firefox branch. The same-basis MR-20261215-005 documents four controlled-editor checks and eight Telegram and Discord checks of delayed or blocked copying across both hotkeys and entry modes. The clipboard sentinel was preserved after invocation and no backend or API call ran in the observed desktop probes. Evidence: %TEMP%/proofread-stale-rerun-844e745-e5c1e115/observations.json."
+
+[[manual_results]]
+id = "MR-20261216-002"
+case = "MAN-PR-073"
+result = "PASS"
+timestamp = "2026-12-15T23:49:35Z"
+reviewer = "Project owner (GUI creation) and Codex (resolver and cleanup)"
+head = "844e745fce129b4c33d0a8049e0ad24970dbbf55"
+fingerprint = "7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0"
+evidence = "The project owner confirmed creating the temporary generic credential through the Windows Credential Manager UI. The application resolver read the exact synthetic value. The probe deleted that target and independently confirmed it was absent. The temporary settings file was removed. The same-basis MR-20261215-001 records the hidden prompt, Set, replacement, Remove, CLI-argument rejection and native round-trip. Evidence in %TEMP%/proofread-stage5-credential-073-844e745/credential-ui-evidence.json."

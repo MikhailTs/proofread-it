@@ -1,16 +1,16 @@
-Updated: 2026-11-14T22:26:46Z
+Updated: 2026-12-16T09:24:40Z
 
 - WAL-Schema: 1
-- Checkpoint-ID: 05e69aab-e015-462a-8980-f6692e6d5718
-- Task-ID: gap-052-implementation-2026-11-14
-- Task and active scope: GAP-052 tests implemented and baseline/gap removed; preserve unrelated changes.
-- Authority: Human GAP-052 request, semantic acceptance, and explicit commit request in current conversation; assignment and issue NONE.
-- Authoritative refs: spec://proofreader/DESKTOP-ASSISTANT#PR-129 SHA-256 6AB179482E4E35F4EDB64A4C4F1C3A05764630FA7F9B7DA1753FC72EE1B1288A; docs/auto-gap-test-plan.ru.md SHA-256 DE52FDF03B9FBC65051BC8B74E5423526D3C12D1FD834A13AAEE9D3573E1A4DF; specs/SPEC-PROTOCOL.md#atomic-requirements.
-- Phase: READY; Project owner accepted semantic review in current conversation.
-- Constraints: Single writer; preserve unrelated changes; manual acceptance for other requirements remains separate; commit and push only upon request.
-- Evidence basis: checkout C:\Users\tsare\workspace\proofread-it, branch main, HEAD ab28b0f8ce2eaebb6cb56c546ce92c6ee6d7c747; staged NONE; unstaged tests/unit/test_config.py SHA-256 42634295ECBFD5B515D9BE19445F39CB863894432BC4A720C7E60A106AABEECB, tests/windows/entry_mode_helpers.py SHA-256 03246A0CB584D925C0D3BAB103A6208384B30A8C3B634A9416079F220D8C88E0, tests/windows/test_entry_modes.py SHA-256 5E8B8849B9ABEFD927AD1FF5E7E377F8C698F6965B847AB53164067400BD32C2, specs/verification.toml SHA-256 F01874B272460988C0683AA2902BF38EA333E8C6269D8FBFB222C1A3C19A6B7F; untracked docs/auto-gap-test-plan.ru.md and artifacts/; ignored user out.log preserved; aggregate fingerprint UNAVAILABLE; unresolved index entries NONE.
-- Verification at 2026-11-14T22:23:22Z: $env:PROOFREAD_IT_RUN_INTERACTIVE_WINDOWS_TESTS='1'; uv run --no-sync pytest -q -rs --tb=short -p no:cacheprovider tests/windows/test_entry_modes.py --spec-report artifacts/spec-traceability-gap-052-interactive outside sandbox: 14 passed; before removal of GAP-052 baseline/registry, on identical test, helper and production code. Earlier same command with -x: 1 failed, 6 passed; fixture exclusion assertions and action keys then corrected and rerun. Earlier targeted cases: 4 passed, 10 deselected.
-- Verification at 2026-11-14T22:23:22Z on final code and registry: powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1 outside sandbox passed: 259 passed, 14 skipped, 3 deselected; traceability, report, Ruff, mypy and diff check passed. Skips are not passes; interactive evidence above is separate. rg -n 'GAP-052' specs/verification.toml: no matches.
-- Verified boundary: Versions 1/2 load without routing fields; both real AHK declarations route to expected actions in direct and included modes using scratch settings and fake provider. Tk widget content recorded by test-only wrapper after idle; window existence checked by process PID. GAP-052 baseline and gap removed; normative text unchanged.
-- Outstanding: Commit requested changes. Blockers: NONE. Pending decisions: NONE. Temporary code/spec divergence: NONE.
-- Next action: Commit the accepted GAP-052 files. First command: git diff --check. Completion criterion: requested commit exists with only authorized paths.
+- Checkpoint-ID: 936b87bd-974b-4c0d-9e98-3189c17ed86c
+- Task-ID: gap-closure-stage5-2026-12-06
+- Task and active scope: Stage 5 Windows QA. Record completed semantic acceptance on revision 844e745 and commit the reviewed verification records.
+- Authority: The project owner explicitly stated that semantic acceptance passed and requested the commit. Acceptance applies to the 844e745 evidence basis recorded below. Assignment and issue NONE.
+- Authoritative refs: docs/windows-acceptance.md, specs/verification.toml, spec://proofreader/DESKTOP-ASSISTANT#PR-073, spec://proofreader/DESKTOP-ASSISTANT#PR-103, spec://proofreader/DESKTOP-ASSISTANT#PR-118, spec://proofreader/DESKTOP-ASSISTANT#PR-120, spec://proofreader/DESKTOP-ASSISTANT#PR-123.
+- Phase: READY
+- Constraints: Single checkout writer. Preserve existing traceability artifacts. Use isolated test providers and restore the user's clipboard and direct AutoHotkey launcher after the interactive run.
+- Evidence basis: C:\Users\Codex\workspace\proofread-it, main, HEAD 844e745fce129b4c33d0a8049e0ad24970dbbf55; staged NONE; unstaged specs/verification.toml excluding WAL; untracked artifacts/spec-traceability-config/run.json, docs/gap-003-004-test-plan.ru.md, docs/gap-closure-test-plan.ru.md; fingerprint 7148c8a2419fc872a2cce825d6107f1daa382e142a97d52745fe933cb48a9ec0.
+- Verification: On 844e745 scripts/check.ps1 passed (458 tests). All 69 interactive Windows cases passed on the complete repeat. The native Credential Manager case passed on the identical basis. uv run --no-sync python -m tools.spec_traceability check passed (168 requirements, 530 collected cases) before commit. git diff --check passed. Reports and the first attempt are in %TEMP%/proofread-stage5-close-844e745-e5662c55.
+- Results on 844e745: Stage 5 technical verification and project owner semantic acceptance are complete on this basis. All 14 required manual outcomes are PASS and there are zero open gaps. The accepted Russian-layout Ctrl+C caveat remains documented in docs/KNOWN-ISSUES.md.
+- Cleanup: The previous workspace traceability artifacts were restored and checked by hash. Clipboard guards confirmed restoration, the ordinary direct AutoHotkey launcher was restored, and there are no remaining test processes.
+- Blockers and pending: NONE for accepted Stage 5 on the recorded basis. Temporary code/spec divergence NONE.
+- Next action: Record the accepted results in Git. The resulting commit archives evidence of the tested parent revision 844e745.
