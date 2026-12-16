@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -20,12 +21,16 @@ from proofread_it.concurrency import (
 def test_second_lock_is_rejected_without_waiting(tmp_path: Path) -> None:
     lock_path = tmp_path / "nested" / "request.lock"
 
-    with (
-        SingleRequestLock(lock_path),
-        pytest.raises(ConcurrentInvocationError, match=CONCURRENT_MESSAGE),
-        SingleRequestLock(lock_path),
-    ):
-        pytest.fail("the second lock must not be acquired")
+    with SingleRequestLock(lock_path):
+        started = time.monotonic()
+        with (
+            pytest.raises(ConcurrentInvocationError, match=CONCURRENT_MESSAGE),
+            SingleRequestLock(lock_path),
+        ):
+            pytest.fail("the second lock must not be acquired")
+        elapsed = time.monotonic() - started
+        # The Windows blocking lock retries at one-second intervals.
+        assert elapsed < 1, f"Contended lock took {elapsed:.3f}s to reject"
 
     assert lock_path.is_file()
 

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from ahk_contract import autohotkey_executable as _autohotkey_executable
 from entry_mode_helpers import (
     ScratchLayout,
     prepare_scratch_layout,
@@ -133,28 +134,6 @@ _GAP_004_SCENARIOS = (
         ("empty-final", '{"corrections":[],"final_text":""}'),
     ) for action in ("show_full", "copy_final")),
 )
-
-
-def _autohotkey_executable(repository_root: Path) -> str:
-    result = subprocess.run(
-        [
-            "powershell.exe",
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(repository_root / "scripts" / "start.ps1"),
-            "-PrintAutoHotkeyPath",
-        ],
-        cwd=repository_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        pytest.skip("AutoHotkey v2 is not installed")
-    return result.stdout.strip()
 
 
 def _test_environment(

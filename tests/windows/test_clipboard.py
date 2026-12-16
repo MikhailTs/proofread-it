@@ -7,30 +7,10 @@ import sys
 from pathlib import Path
 
 import pytest
+from ahk_contract import active_script, assert_guard_returns
+from ahk_contract import autohotkey_executable as _autohotkey_executable
 
 _TEST_API_KEY_ENV = "PROOFREAD_IT_TEST_API_KEY"
-
-
-def _autohotkey_executable(repository_root: Path) -> str:
-    result = subprocess.run(
-        [
-            "powershell.exe",
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(repository_root / "scripts" / "start.ps1"),
-            "-PrintAutoHotkeyPath",
-        ],
-        cwd=repository_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        pytest.skip("AutoHotkey v2 is not installed")
-    return result.stdout.strip()
 
 
 def _write_wrapper_settings(path: Path) -> None:
@@ -76,24 +56,26 @@ exit /b %ERRORLEVEL%
     "spec://proofreader/DESKTOP-ASSISTANT#PR-125",
 )
 def test_capture_clears_stale_data_waits_and_restores_clipboard() -> None:
-    script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
+    script = active_script()
 
     assert "clipboardBackup := ClipboardAll()" in script
     assert 'A_Clipboard := ""' in script
     assert 'Send("^c")' in script
     assert "if !ClipWait(1.0)" in script
-    assert "A_Clipboard := clipboardBackup" in script
+    capture = script.split("\nCaptureSelectedText() {", 1)[1]
+    assert "} finally {\nA_Clipboard := clipboardBackup\n}" in capture
 
 
 @pytest.mark.spec(
     "spec://proofreader/DESKTOP-ASSISTANT#PR-124",
 )
 def test_backend_runs_only_with_usable_text_outside_the_command_line() -> None:
-    script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
+    script = active_script()
 
     empty_guard = script.index('if RegExMatch(selectedText, "^\\s*$")')
     backend_run = script.index("RunCaptured(command")
 
+    assert_guard_returns(script, "if RegExMatch(selectedText")
     assert empty_guard < backend_run
     assert 'EnvSet("PROOFREAD_IT_SOURCE_TEXT", selectedText)' in script
     assert 'EnvSet("PROOFREAD_IT_SOURCE_TEXT", "")' in script
@@ -104,25 +86,26 @@ def test_backend_runs_only_with_usable_text_outside_the_command_line() -> None:
     "spec://proofreader/DESKTOP-ASSISTANT#PR-088",
 )
 def test_blocked_source_returns_before_clipboard_capture() -> None:
-    script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
+    script = active_script()
 
     blocked_guard = script.index("policyExitCode != 0")
-    blocked_return = script.index("return", blocked_guard)
+    assert_guard_returns(script, "policyExitCode != 0")
     clipboard_capture = script.index("selectedText := CaptureSelectedText()")
 
-    assert blocked_guard < blocked_return < clipboard_capture
+    assert blocked_guard < clipboard_capture
 
 
 @pytest.mark.spec_exempt(
     reason='Source-stability safeguard is an implementation detail stronger than the original observation-before-capture requirement.',
 )
 def test_changed_active_window_returns_before_clipboard_capture() -> None:
-    script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
+    script = active_script()
 
     stability_guard = script.index("currentWindow != activeWindow")
     retry_message = script.index("The active window changed")
     clipboard_capture = script.index("selectedText := CaptureSelectedText()")
 
+    assert_guard_returns(script, "currentWindow != activeWindow")
     assert stability_guard < retry_message < clipboard_capture
 
 
@@ -130,7 +113,7 @@ def test_changed_active_window_returns_before_clipboard_capture() -> None:
     "spec://proofreader/DESKTOP-ASSISTANT#PR-144",
 )
 def test_pre_capture_failures_are_logged_without_selected_text() -> None:
-    script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
+    script = active_script()
 
     source_changed = script.index('LogPreflightFailure(profile, action, "source_changed")')
     selection_empty = script.index('LogPreflightFailure(profile, action, "no_selection")')
@@ -145,11 +128,12 @@ def test_pre_capture_failures_are_logged_without_selected_text() -> None:
     "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
 )
 def test_copy_final_uses_only_successful_backend_stdout() -> None:
-    script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
+    script = active_script()
 
     exit_check = script.index("exitCode != 0")
     clipboard_write = script.index("CopyFinalToClipboard(correctedText)")
     assert "RunCaptured(command, &correctedText, &errorText)" in script
+    assert_guard_returns(script, "if (exitCode !=")
     assert exit_check < clipboard_write
 
 
@@ -157,7 +141,7 @@ def test_copy_final_uses_only_successful_backend_stdout() -> None:
     "spec://proofreader/DESKTOP-ASSISTANT#PR-131",
 )
 def test_captured_backend_output_is_decoded_as_utf8() -> None:
-    script = Path("automation/windows/proofread-it.ahk").read_text(encoding="utf-8")
+    script = active_script()
 
     assert 'FileRead(outputPath, "UTF-8")' in script
     assert 'FileRead(errorPath, "UTF-8")' in script

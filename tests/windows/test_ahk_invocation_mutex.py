@@ -5,28 +5,20 @@ import time
 from pathlib import Path
 
 import pytest
+from ahk_contract import autohotkey_executable as _autohotkey_executable
 
 
-def _autohotkey_executable(repository_root: Path) -> str:
-    result = subprocess.run(
-        [
-            "powershell.exe",
-            "-NoProfile",
-            "-NonInteractive",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(repository_root / "scripts" / "start.ps1"),
-            "-PrintAutoHotkeyPath",
-        ],
-        cwd=repository_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        pytest.skip("AutoHotkey v2 is not installed")
-    return result.stdout.strip()
+@pytest.mark.spec_exempt(reason="Test infrastructure must distinguish launcher errors from missing AHK.")
+def test_discovery_reports_launcher_errors_instead_of_skipping(tmp_path: Path) -> None:
+    launcher = tmp_path / "scripts" / "start.ps1"
+    launcher.parent.mkdir()
+    launcher.write_text('throw "launcher probe failed"', encoding="utf-8")
+
+    try:
+        with pytest.raises(pytest.fail.Exception, match="launcher probe failed"):
+            _autohotkey_executable(tmp_path)
+    except pytest.skip.Exception as error:
+        pytest.fail(f"Launcher error incorrectly skipped: {error}")
 
 
 def _host_script(path: Path, included_script: Path, *, hold_ms: int) -> None:
