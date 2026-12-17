@@ -163,14 +163,20 @@ def test_baseline_can_shrink_but_cannot_expand_or_change() -> None:
         shrinking_baseline([{"id": "G-1", "missing": "manual"}], old)
 
 
+@pytest.mark.spec_exempt(reason="Development checker treats specification whitespace as editorial.")
+def test_gap_fingerprint_ignores_leading_normative_whitespace(repository: Path) -> None:
+    requirement = load_requirements(repository)[ADDRESS]
+    reflowed = replace(requirement, normative="  " + requirement.normative)
+    assert reflowed.fingerprint == requirement.fingerprint
+
+
 @pytest.mark.spec_exempt(reason="Development checker invalidates allowances on contract changes.")
-def test_gap_fingerprint_changes_with_normative_or_acceptance_text(repository: Path) -> None:
+@pytest.mark.parametrize("field", ["normative", "verification"])
+def test_gap_fingerprint_changes_with_normative_or_acceptance_text(
+    repository: Path, field: str
+) -> None:
     requirements = load_requirements(repository)
     requirement = requirements[ADDRESS]
-    assert (
-        requirement.fingerprint
-        == replace(requirement, normative="  " + requirement.normative).fingerprint
-    )
     registry_path = repository / "specs/verification.toml"
     registry_path.write_text(
         registry_path.read_text()
@@ -189,10 +195,9 @@ close_when = "Add test"
         encoding="utf-8",
     )
     assert load_registry(repository, requirements)["gaps"]
-    for field in ("normative", "verification"):
-        changed = replace(requirement, **{field: getattr(requirement, field) + " Changed."})
-        with pytest.raises(InvalidSpec, match="invalidates gap allowance"):
-            load_registry(repository, {ADDRESS: changed})
+    changed = replace(requirement, **{field: getattr(requirement, field) + " Changed."})
+    with pytest.raises(InvalidSpec, match="invalidates gap allowance"):
+        load_registry(repository, {ADDRESS: changed})
 
 
 @pytest.mark.spec_exempt(reason="Development checker manual/mixed verification policy.")
@@ -468,13 +473,20 @@ def test_published_anchors_cannot_disappear(
 
 
 @pytest.mark.spec_exempt(reason="Development report respects non-normative draft status.")
-def test_draft_or_historical_obligations_do_not_count_as_current(repository: Path) -> None:
+@pytest.mark.parametrize(
+    "changes",
+    [pytest.param({"status": "DRAFT"}, id="draft"),
+     pytest.param({"applies": "historical"}, id="historical")],
+)
+def test_draft_or_historical_obligations_do_not_count_as_current(
+    repository: Path, changes: dict[str, str],
+) -> None:
     req = load_requirements(repository)[ADDRESS]
-    for item in (replace(req, status="DRAFT"), replace(req, applies="historical")):
-        assert not validate_inventory(repository, {ADDRESS: item}, {}, inventory())
-        report = build_report({ADDRESS: item}, {}, inventory(), {"head": "h", "fingerprint": "f"})
-        assert report["summary"]["current_requirements"] == 0
-        assert len(report["requirements"]) == 1
+    item = replace(req, **changes)
+    assert not validate_inventory(repository, {ADDRESS: item}, {}, inventory())
+    report = build_report({ADDRESS: item}, {}, inventory(), {"head": "h", "fingerprint": "f"})
+    assert report["summary"]["current_requirements"] == 0
+    assert len(report["requirements"]) == 1
 
 
 @pytest.mark.spec_exempt(reason="Development pytest option must work when report directory exists.")

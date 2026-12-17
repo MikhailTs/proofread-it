@@ -14,13 +14,25 @@ from proofread_it.responses.parser import ProofreadingResult, parse_response
     "spec://proofreader/DESKTOP-ASSISTANT#PR-117",
     "spec://proofreader/DESKTOP-ASSISTANT#PR-118",
 )
-def test_parses_populated_and_empty_correction_lists() -> None:
-    assert parse_response(
-        '{"corrections":["Fix agreement."],"final_text":"She goes."}'
-    ) == ProofreadingResult(corrections=("Fix agreement.",), final_text="She goes.")
-    assert parse_response('{"corrections":[],"final_text":"Already correct."}') == (
-        ProofreadingResult(corrections=(), final_text="Already correct.")
-    )
+@pytest.mark.parametrize(
+    ("payload", "expected"),
+    [
+        pytest.param(
+            '{"corrections":["Fix agreement."],"final_text":"She goes."}',
+            ProofreadingResult(corrections=("Fix agreement.",), final_text="She goes."),
+            id="populated",
+        ),
+        pytest.param(
+            '{"corrections":[],"final_text":"Already correct."}',
+            ProofreadingResult(corrections=(), final_text="Already correct."),
+            id="empty",
+        ),
+    ],
+)
+def test_parses_populated_and_empty_correction_lists(
+    payload: str, expected: ProofreadingResult
+) -> None:
+    assert parse_response(payload) == expected
 
 
 @pytest.mark.spec(
