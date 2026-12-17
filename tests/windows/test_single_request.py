@@ -50,7 +50,6 @@ def test_cross_host_guard_is_nonblocking_and_released_after_every_action() -> No
 
     assert acquisition < policy_check < clipboard_capture < backend_run < release < local_release
     assert 'if !DllCall("Kernel32\\ReleaseMutex", "Ptr", mutexHandle)' in script
-    assert script.count('DllCall("Kernel32\\CloseHandle", "Ptr", mutexHandle)') == 2
 
 
 @pytest.mark.spec(

@@ -1,5 +1,6 @@
 """Static contract tests for the AutoHotkey entry point."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -45,8 +46,16 @@ def test_repository_paths_are_relative_to_the_automation_file() -> None:
 def test_windows_acceptance_documents_credential_free_automation_startup() -> None:
     instructions = Path("docs/windows-acceptance.md").read_text(encoding="utf-8")
 
-    assert instructions.count(r".\scripts\start.ps1") == 2
-    assert '-AutomationPath "C:\\path\\to\\temporary-host.ahk"' in instructions
+    direct = instructions.split("## Selected-text capture and invocation logging", 1)[1].split("\n## ", 1)[0]
+    include_host = instructions.split("## `#Include` compatibility", 1)[1].split("\n## ", 1)[0]
+
+    def command_lines(section: str) -> list[str]:
+        joined = re.sub(r"`\n[ \t]*", " ", section)
+        return [" ".join(line.split()) for line in joined.splitlines()]
+
+    command = r"powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start.ps1"
+    assert command in command_lines(direct)
+    assert f'{command} -AutomationPath "C:\\path\\to\\temporary-host.ahk"' in command_lines(include_host)
     assert "does not read or inject the API credential" in instructions
     assert "per-invocation wrapper" in instructions
     assert "real, billable OpenAI Responses API requests" in instructions

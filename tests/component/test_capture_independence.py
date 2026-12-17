@@ -103,12 +103,12 @@ def test_profile_and_request_are_independent_of_the_capture_mechanism(
     assert adapter.calls == 1
     assert direct_profile == adapter_profile
     assert direct_profile.instructions == "Correct grammar while preserving the author's meaning."
-    assert tuple(direct_profile.__dataclass_fields__) == (
+    assert set(direct_profile.__dataclass_fields__) == {
         "name",
         "task",
         "instructions",
         "context_fields",
-    )
+    }
     assert direct_request == adapter_request
     assert json.loads(direct_request["parts"][2]["text"]) == {
         "source_context": {

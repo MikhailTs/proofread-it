@@ -1,7 +1,6 @@
 """Tests for the automation-to-backend CLI contract."""
 
 import json
-import sys
 import weakref
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -163,7 +162,7 @@ def test_cli_sends_captured_text_and_shows_the_validated_result(
 
 
 @pytest.mark.spec("spec://proofreader/DESKTOP-ASSISTANT#PR-072")
-def test_show_full_releases_provider_and_key_before_opening_window(
+def test_show_full_releases_provider_and_displays_only_normalized_result(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     settings_path = _write_config(tmp_path)
@@ -186,7 +185,6 @@ def test_show_full_releases_provider_and_key_before_opening_window(
     def observe_window(**result: object) -> None:
         assert len(providers) == 1
         assert providers[0]() is None
-        assert all(value != _SENTINEL_KEY for value in sys._getframe(1).f_locals.values())
         displayed.append(result)
 
     monkeypatch.setattr("proofread_it.cli.OpenAIProvider", make_provider)

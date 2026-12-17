@@ -538,13 +538,30 @@ def test_timeout_cleanup_restores_clipboard_and_terminates_owned_child(tmp_path:
 
 
 @pytest.mark.spec_exempt(reason="Validates retry of temporarily locked guard registration files.")
-def test_clipboard_guard_waits_for_locked_registration_files(
-    tmp_path: Path, clipboard_guard: _ClipboardGuard | None
-) -> None:
-    if os.environ.get("PROOFREAD_IT_RUN_INTERACTIVE_WINDOWS_TESTS") != "1":
-        pytest.skip("Set PROOFREAD_IT_RUN_INTERACTIVE_WINDOWS_TESTS=1 on an isolated desktop")
-    assert clipboard_guard is not None
+def test_clipboard_guard_waits_for_locked_registration_files(tmp_path: Path) -> None:
     executable = _autohotkey_executable(Path(__file__).parents[2])
+    tracking_dir = tmp_path / "guard-processes"
+    tracking_dir.mkdir()
+    ready, release, restored = (tmp_path / name for name in ("ready", "release", "restored"))
+    guard_script = tmp_path / "guard.ahk"
+    write_clipboard_guard(guard_script, registration_test_mode=True)
+    guard_process = subprocess.Popen(
+        [executable, "/ErrorStdOut=UTF-8", str(guard_script), str(ready), str(release),
+         str(restored), str(os.getpid()), str(tracking_dir)],
+        cwd=tmp_path, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True,
+    )
+    clipboard_guard = _ClipboardGuard(tracking_dir, guard_process)
+    try:
+        _wait_for_marker(ready, "ready", guard_process)
+        _exercise_locked_registration_files(tmp_path, executable, clipboard_guard)
+    finally:
+        release.write_text("release", encoding="utf-8")
+        guard_process.wait(timeout=15)
+    assert guard_process.returncode == 0
+    assert restored.read_text(encoding="utf-8-sig") == "restored"
+
+
+def _exercise_locked_registration_files(tmp_path: Path, executable: str, clipboard_guard: _ClipboardGuard) -> None:
     script = tmp_path / "held-owned.ahk"
     script.write_text('#Requires AutoHotkey v2.0\n#NoTrayIcon\nSleep(60000)\n', encoding="utf-8")
     child = subprocess.Popen([executable, "/ErrorStdOut=UTF-8", str(script)], creationflags=0x00000004, text=True)
@@ -569,7 +586,7 @@ def test_clipboard_guard_waits_for_locked_registration_files(
                 written = ctypes.c_uint32()
                 assert kernel32.WriteFile(handle, buffer, len(data), ctypes.byref(written), None)
                 assert written.value == len(data)
-                time.sleep(0.4)
+                _wait_for_marker(Path(f"{path}.read-failed"), "read-failed", clipboard_guard.process)
                 assert clipboard_guard.process.poll() is None
                 assert not Path(f"{path}.ack").exists()
             finally:

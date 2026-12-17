@@ -520,10 +520,9 @@ CountCopyKey(wParam, lParam, msg, hwnd) {
     )
 
 
-def write_clipboard_guard(path: Path) -> None:
+def write_clipboard_guard(path: Path, *, registration_test_mode: bool = False) -> None:
     """Restore an in-memory clipboard backup even if the test controller is killed."""
-    path.write_text(
-        r'''#Requires AutoHotkey v2.0
+    script = r'''#Requires AutoHotkey v2.0
 #NoTrayIcon
 readyPath := A_Args[1]
 releasePath := A_Args[2]
@@ -532,7 +531,7 @@ parentPid := Integer(A_Args[4])
 trackingDir := A_Args[5]
 tracked := Map()
 jobs := Map()
-clipboardBackup := ClipboardAll()
+''' + ('' if registration_test_mode else 'clipboardBackup := ClipboardAll()\n') + r'''
 FileAppend("ready", readyPath, "UTF-8")
 try {
     deadline := A_TickCount + 300000
@@ -566,7 +565,7 @@ try {
         }
         DllCall("Kernel32\CloseHandle", "Ptr", handle)
     }
-    A_Clipboard := clipboardBackup
+''' + ('' if registration_test_mode else '    A_Clipboard := clipboardBackup\n') + r'''
     FileAppend("restored", restoredPath, "UTF-8")
 }
 ExitApp()
@@ -577,8 +576,10 @@ TrackOwnedProcesses() {
         if jobs.Has(path)
             continue
         try name := Trim(FileRead(path, "UTF-8"))
-        catch
+        catch {
+            ; READ_FAILURE_MARKER
             continue
+        }
         handle := DllCall("Kernel32\OpenJobObjectW", "UInt", 0xC, "Int", false, "Str", name, "Ptr")
         if !handle
             throw Error("Could not track owned job " name)
@@ -590,8 +591,10 @@ TrackOwnedProcesses() {
         if tracked.Has(path)
             continue
         try pid := Integer(Trim(FileRead(path, "UTF-8")))
-        catch
+        catch {
+            ; READ_FAILURE_MARKER
             continue
+        }
         handle := DllCall("Kernel32\OpenProcess", "UInt", 0x100001, "Int", false, "UInt", pid, "Ptr")
         if !handle
             throw Error("Could not track owned process " pid)
@@ -599,9 +602,13 @@ TrackOwnedProcesses() {
         FileAppend("ack", path ".ack", "UTF-8")
     }
 }
-''',
-        encoding="utf-8",
-    )
+'''
+    if registration_test_mode:
+        script = script.replace(
+            '; READ_FAILURE_MARKER',
+            'if !FileExist(path ".read-failed")\n                FileAppend("read-failed", path ".read-failed", "UTF-8")',
+        )
+    path.write_text(script, encoding="utf-8")
 
 
 def _write_fake_uv(path: Path) -> None:

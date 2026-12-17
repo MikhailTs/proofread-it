@@ -137,12 +137,18 @@ $childValue = & powershell.exe -NoProfile -NonInteractive -Command `
         text=True,
     )
 
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+
     deadline = time.monotonic() + 5
     while not result_path.exists() and time.monotonic() < deadline:
         time.sleep(0.05)
 
-    output = result.stdout + result.stderr
-    assert result.returncode == 0, output
+    assert result_path.exists(), (
+        f"Automation output missing at {result_path}; "
+        f"launcher return code: {result.returncode}; "
+        f"stdout: {result.stdout!r}; stderr: {result.stderr!r}"
+    )
     assert result_path.read_text(encoding="utf-8") == "|"
     assert sentinel not in output
     assert sentinel not in " ".join(result.args)
